@@ -1,4 +1,8 @@
 /*
+todo :
+    [] show all tables in ui
+    [] get customer list -> add rows to database -> show list
+
 associate
     id 
     first_name,

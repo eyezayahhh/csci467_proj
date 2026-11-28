@@ -1,8 +1,9 @@
-// server/index.js
 require('dotenv').config();
+const { query, run } = require('./database');
+const { legacyQuery } = require('./legacyDatabase');
+
 const express = require('express');
 const cors = require('cors');
-const { query, run } = require('./database');
 
 const app = express();
 app.use(cors());
@@ -16,6 +17,62 @@ app.get('/api/health', async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ ok: false });
+  }
+});
+
+// For Legacy customer DB, search & list
+app.get('/api/legacy/customers', async (req, res) => {
+  try
+  {
+    const search = (req.query.search || '').trim();
+
+    let customers;
+
+    if (search)
+    {
+      customers = await legacyQuery(
+        'SELECT id, name, city, street, contact FROM customers WHERE name LIKE ? OR CAST(id AS CHAR) = ? ORDER BY name LIMIT 50',
+        [`%${search}%`, search]
+      );
+    }
+    else
+    {
+      customers = await legacyQuery(
+        'SELECT id, name, city, street, contact FROM customers ORDER BY name LIMIT 50'
+      );
+    }
+
+    res.json(customers);
+  }
+  catch (err)
+  {
+    console.error(err);
+    res.status(500).json({ error: 'Legacy Customer Database error: could not retrieve customers'});
+  }
+});
+
+// Legacy DB: get 1 customer by ID
+app.get('/api/legacy/customers/:id', async (req, res) => {
+  try
+  {
+    const customers = await legacyQuery(
+      'SELECT id, name, city, street, contact FROM customers WHERE id = ?',
+      [req.params.id]
+    );
+
+    if (customers.length === 0)
+    {
+      return res.status(404).json({ error: 'Customer not found' });
+    }
+
+    res.json(customers[0]);
+
+  }
+  catch (err)
+  {
+    console.error('Error looking up customer: ', err);
+
+    res.status(500).json({ error: 'Legacy Customer Database error: could not retrieve customer'});
   }
 });
 

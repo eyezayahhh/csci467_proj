@@ -1,7 +1,7 @@
-<!-- client/src/App.vue -->
 <script setup>
 import { ref, onMounted } from 'vue';
 import { getQuotes, createQuote } from './api';
+import NavBar from './components/NavBar.vue'
 
 const quotes = ref([]);
 const error = ref('');
@@ -32,6 +32,7 @@ onMounted(loadQuotes);
 </script>
 
 <template>
+  <NavBar/>
   <h1>Quotes</h1>
 
   <p v-if="error" style="color: red">{{ error }}</p>
