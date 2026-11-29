@@ -9,6 +9,7 @@ function invalidCredentialsError(response) {
     return response.status(401).json({ error: 'Invalid username or password.' })
 }
 
+// '/api/login' (GET) -- 
 router.post('/login', async (request, response) => {
     try {
         const { username, password } = request.body ?? {}
@@ -31,7 +32,7 @@ router.post('/login', async (request, response) => {
         request.session.user = { id: associate_id, name: name }
         response.json({ id: associate_id, name: username })
 
-        // todo : move legacy customers to legacyCustomers.js
+        // TODO : move legacy customers to legacyCustomers.js
     } catch (err) {
         response.status(500).json({ error: 'An internal server error occured.' })
         console.log(err)
@@ -43,13 +44,22 @@ router.get('/me', async (request, response) => {
     if (request.session.user == null) {
         response.status(401).json({error: 'Not logged in.'})
     } else {
+        console.log(`Restoring session for ${request.session.user.name}...`)
         response.json(request.session.user)
     }
 })
 
 // '/api/logout' (POST) -- logs out of specified associate
 router.post('/logout', async (request, response) => {
+    request.session.destroy((err) => {
+        if (err) {
+            console.error(err)
+            return response.status(500).json({ error: "Failed to log out." })
+        }
 
+        response.clearCookie('connect.sid')
+        response.json({ ok: true })
+    })
 })
 
 module.exports = router

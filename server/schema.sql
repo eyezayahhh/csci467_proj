@@ -1,5 +1,5 @@
 /*
-todo :
+TODO :
     [] show all tables in ui
     [] get customer list -> add rows to database -> show list
 
