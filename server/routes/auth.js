@@ -1,0 +1,55 @@
+const express = require('express')
+const router = express.Router()
+
+const bcrypt = require('bcrypt')
+
+const { query, run } = require('../database')
+
+function invalidCredentialsError(response) {
+    return response.status(401).json({ error: 'Invalid username or password.' })
+}
+
+router.post('/login', async (request, response) => {
+    try {
+        const { username, password } = request.body ?? {}
+        
+        // check if username and password exist
+        if ((typeof(username) != 'string' || username == null) 
+                || (typeof(password) != 'string' || password == null)) {
+            return invalidCredentialsError(response)
+        }
+
+        const rows = await query('SELECT associate_id, name, password_hash FROM Associate WHERE name = ?', [username])
+
+        if (rows.length == 0) { return invalidCredentialsError(response) }
+
+        const access_granted = await bcrypt.compare(password, rows[0].password_hash)
+        if (!access_granted) { return invalidCredentialsError(response) }
+
+        console.log(`Logging in '${username}'...`);
+        const { associate_id, name, address, commission, password_hash } = rows[0]
+        request.session.user = { id: associate_id, name: name }
+        response.json({ id: associate_id, name: username })
+
+        // todo : move legacy customers to legacyCustomers.js
+    } catch (err) {
+        response.status(500).json({ error: 'An internal server error occured.' })
+        console.log(err)
+    }
+})
+
+// '/api/me' (GET) -- returns currently logged in assocaite data
+router.get('/me', async (request, response) => {
+    if (request.session.user == null) {
+        response.status(401).json({error: 'Not logged in.'})
+    } else {
+        response.json(request.session.user)
+    }
+})
+
+// '/api/logout' (POST) -- logs out of specified associate
+router.post('/logout', async (request, response) => {
+
+})
+
+module.exports = router

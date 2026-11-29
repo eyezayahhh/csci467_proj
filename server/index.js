@@ -1,121 +1,46 @@
 require('dotenv').config();
+
 const { query, run } = require('./database');
 const { legacyQuery } = require('./legacyDatabase');
 
 const express = require('express');
+const session = require('express-session');
 const cors = require('cors');
+const morgan = require('morgan');
 
 const app = express();
+
+// middleware
 app.use(cors());
+app.use(morgan('combined'));
 app.use(express.json());
+app.use(session({
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    maxAge: (1000 * 60 * 60) * 8, // 8 hours in ms
+  },
+}))
 
-// Quick check that the server and DB are both up
-app.get('/api/health', async (req, res) => {
-  try {
-    await query('SELECT 1');
-    res.json({ ok: true });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ ok: false });
-  }
-});
+// linked routes
+app.use('/api', require('./routes/auth'))   // authentication ('/api/login', '/api/logout', etc.) 
+app.use('/api/health', require('./routes/health'))
+app.use('/api/quotes', require('./routes/quotes'))
 
-// For Legacy customer DB, search & list
-app.get('/api/legacy/customers', async (req, res) => {
-  try
-  {
-    const search = (req.query.search || '').trim();
+module.exports = app
 
-    let customers;
 
-    if (search)
-    {
-      customers = await legacyQuery(
-        'SELECT id, name, city, street, contact FROM customers WHERE name LIKE ? OR CAST(id AS CHAR) = ? ORDER BY name LIMIT 50',
-        [`%${search}%`, search]
-      );
-    }
-    else
-    {
-      customers = await legacyQuery(
-        'SELECT id, name, city, street, contact FROM customers ORDER BY name LIMIT 50'
-      );
-    }
+// fallback routes (unknown)
+app.use('/api', (request, response) => {
+  response.status(404).send({
+    message: "unknown API route"
+  })
+})
 
-    res.json(customers);
-  }
-  catch (err)
-  {
-    console.error(err);
-    res.status(500).json({ error: 'Legacy Customer Database error: could not retrieve customers'});
-  }
-});
-
-// Legacy DB: get 1 customer by ID
-app.get('/api/legacy/customers/:id', async (req, res) => {
-  try
-  {
-    const customers = await legacyQuery(
-      'SELECT id, name, city, street, contact FROM customers WHERE id = ?',
-      [req.params.id]
-    );
-
-    if (customers.length === 0)
-    {
-      return res.status(404).json({ error: 'Customer not found' });
-    }
-
-    res.json(customers[0]);
-
-  }
-  catch (err)
-  {
-    console.error('Error looking up customer: ', err);
-
-    res.status(500).json({ error: 'Legacy Customer Database error: could not retrieve customer'});
-  }
-});
-
-// List all quotes
-app.get('/api/quotes', async (req, res) => {
-  try {
-    const rows = await query('SELECT * FROM quotes ORDER BY id DESC');
-    res.json(rows);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Database error' });
-  }
-});
-
-// Get one quote
-app.get('/api/quotes/:id', async (req, res) => {
-  try {
-    const rows = await query('SELECT * FROM quotes WHERE id = ?', [req.params.id]);
-    if (rows.length === 0) return res.status(404).json({ error: 'Not found' });
-    res.json(rows[0]);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Database error' });
-  }
-});
-
-// Create a quote
-app.post('/api/quotes', async (req, res) => {
-  try {
-    const { customer, total } = req.body;
-    if (!customer || total == null) {
-      return res.status(400).json({ error: 'customer and total are required' });
-    }
-    const result = await run(
-      'INSERT INTO quotes (customer, total) VALUES (?, ?)',
-      [customer, total]
-    );
-    res.status(201).json({ id: result.insertId });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Database error' });
-  }
-});
+app.use((err, request, response, next) => {}) // error handler
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {

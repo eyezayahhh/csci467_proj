@@ -24,10 +24,23 @@ CREATE TABLE Customer(
 );
 
 CREATE TABLE Associate(
-    associate_id INT PRIMARY KEY, 
-    first_name VARCHAR(40) NOT NULL,
-    last_name VARCHAR(40) NOT NULL,
+    associate_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    address VARCHAR(255) NOT NULL,
+
+    commission DECIMAL(14,2) NOT NULL DEFAULT 0.00 -- max = $999,999,999,999.99
 );
+
+INSERT INTO Associate (name, address)
+VALUES ("John Doe", "California");
+
+INSERT INTO Associate (name, address)
+VALUES ("Mary Beth", "Nebraska");
+
+UPDATE Associate
+SET password_hash = "$2b$10$v/XVs0FI.qNM06u/XFBD6OufMq3NNsFS9/vxgROWhyfn9gz25OP1C"
+WHERE associate_id = 1;
+
 
 
 CREATE TABLE Quotes(
