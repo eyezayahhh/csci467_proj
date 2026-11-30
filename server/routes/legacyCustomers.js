@@ -3,7 +3,8 @@ const { legacyQuery } = require('../legacyDatabase')
 
 const router = express.Router()
 
-// '/api/legacy/customers' (GET) -- list all available customers
+/* '/api/legacy/customers' (GET) -- list all available customers
+    'query.search' searches for name of customer; otherwise returns all customers */
 router.get('/', async (request, response) => {
     try {
         const search = (request.query.search || '').trim();
@@ -16,7 +17,7 @@ router.get('/', async (request, response) => {
             );
         } else {
             customers = await legacyQuery(
-                'SELECT id, name, city, street, contact FROM customers ORDER BY name LIMIT 50'
+                'SELECT id, name, city, street, contact FROM customers ORDER BY name'
             );
         }
 
