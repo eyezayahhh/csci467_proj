@@ -31,8 +31,6 @@ router.post('/login', async (request, response) => {
         const { associate_id, name, address, commission, password_hash } = rows[0]
         request.session.user = { id: associate_id, name: name }
         response.json({ id: associate_id, name: username })
-
-        // TODO : move legacy customers to legacyCustomers.js
     } catch (err) {
         response.status(500).json({ error: 'An internal server error occured.' })
         console.log(err)
