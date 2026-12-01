@@ -1,0 +1,17 @@
+#app {
+      max-width: 960px;
+      margin: auto;
+      background-color: #fafafa;
+      height: 95vh;
+}
+
+.error-text {
+      color: red;
+      font-weight: bold;
+}
+
+hr {
+      background-color: #ddd;
+      border: none;
+      height: 1px;
+}

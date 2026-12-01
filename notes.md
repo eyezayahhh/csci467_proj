@@ -13,6 +13,10 @@ And lastly, there will be an administrative interface to maintain sales associat
 [] sketch schema of apps (associates, customers, quotes -> quote_items & quote_ntoes (notes w/ author), purchase_orders, commissions), write in server/schema.sql
 [] connect uni's marist to web app
 
+TEST LOGIN:
+    John Doe
+    testpass
+
 ASSOCIATE
     - logs in (associate data handled by admin)
     -> new quote for customer:
