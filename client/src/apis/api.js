@@ -11,10 +11,13 @@ export async function request(url, options) {
 }
 
 export async function post(url, content) {
-    return request('/api/quotes', {
+    return request(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(content),
     });
 }
 
+export async function del(url) {
+    return request(url, { method: 'DELETE', })
+}

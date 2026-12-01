@@ -2,8 +2,15 @@ const express = require('express')
 const router = express.Router()
 
 const { query, run } = require('../database')
+const { internalDatabaseError } = require("../middleware/routes")
 
-// TODO : '/api/associates' (GET) -- get list of associates
+// '/api/associates' (GET) -- get list of associates
+router.get('/', async (request, response) => {
+    try {
+        const rows = await query('SELECT * FROM Associate ORDER BY associate_id ASC');
+        response.json(rows);
+    } catch (err) { internalDatabaseError(response, err) }
+})
 
 // TODO : '/api/associates/:id' (GET) -- get associate with specified ID
 

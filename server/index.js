@@ -26,8 +26,8 @@ app.use(session({
 }))
 
 // linked routes
-// TODO : add '/api/admin'
 app.use('/api', require('./routes/auth'))   // authentication ('/api/login', '/api/logout', etc.) 
+app.use('/api/associates', require('./routes/admin'))
 app.use('/api/health', require('./routes/health'))
 app.use('/api/quotes', require('./routes/quotes'))
 app.use('/api/legacy/customers', require('./routes/legacyCustomers'))

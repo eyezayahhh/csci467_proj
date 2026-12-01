@@ -30,10 +30,12 @@ async function handleLogin() {
 
 <template>
     <div class="login-card">
-        <h4>Associate Login</h4>
+        <h3>Associate Login</h3>
         <form @submit.prevent="handleLogin">
-            <input v-model="name" type="text" placeholder="Name" required /><br>
-            <input v-model="password" type="password" placeholder="Password" required /><br>
+            <label for="login-name">Name: </label>
+            <input name="login-name" v-model="name" type="text" placeholder="Name" required /><br>
+            <label for="login-password">Password: </label>
+            <input name="login-password" v-model="password" type="password" placeholder="Password" required /><br>
             <button type="submit" :disabled="loading">Log in</button>
         </form>
         <br />

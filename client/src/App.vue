@@ -26,5 +26,12 @@ import NavBar from './components/NavBar.vue'
 </template>
 
 <style scoped>
+.main-content {
+  margin: auto;
+  padding: 1rem;
+  max-width: 960px;
+  background-color: #fafafa;
+  height: auto;
+}
 
 </style>

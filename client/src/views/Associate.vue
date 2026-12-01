@@ -12,7 +12,7 @@ import { getCustomers } from '../apis/customers'
 import { getUserName, getUserID } from '../authenticator'
 
 import { getQuotesByAssociateID, addQuote } from '@/apis/quotes';
-import NewQuoteCard from '@/cards/NewQuoteCard.vue';
+import QuoteCard from '@/cards/QuoteCard.vue';
 
 // customer list
 const loadingCustomers = ref(false);
@@ -88,7 +88,6 @@ const sortedQuotes = computed(() => {
         const dateDiff = new Date(b.creation_date) - new Date(a.creation_date);
         return dateDiff || a.quote_id - b.quote_id;
     });
-    console.log(sortedQuotes)
     return sortedQuotes
 })
 
@@ -115,52 +114,57 @@ onMounted(loadCurrentQuotes)
 </script>
 
 <template>
-    <div class="create-quote">
-        <div class="quotes-header">
-            <h3>Create a New Quote:</h3>
-        </div>
-        <p v-if="error" class="error-text">{{ error }}</p>
-        <p v-if="loadingCustomers" class="loading-text">Loading customers from legacy database...</p>
-        
-        <div class="select-customer" v-if="!loadingCustomers">
-            <form>
-                <label for="customer-select">Select a customer: </label>
-                <select id="customer-select" v-model="customerSelectID">
-                    <option disabled value="">-- choose a customer --</option>
-                    <option v-for="c in customers" :key="c.id" :value="c.id">
-                        {{ c.name }}
-                    </option>
-                </select>
-                <button type="button" :disabled="!customerSelectID" @click="openNewQuoteOverlay">New Quote</button>
-            </form>
-            <i>{{ customers.length }} customers found</i>
-        </div>
-    </div>
-    
-    <hr />
-    <div class="current-quotes-list">
-        <div class="quotes-header">
-            <h3>Current Quotes:</h3>
-            <i>{{ quotes.length }} quotes found</i>
-        </div>
-        
-        
-        <div class="quote-card" v-for="q in sortedQuotes" :key="q.quote_id" :value="q.quote_id">
-            <p>[ {{ q.quote_id }} ] : <b>{{ customerName(q.customer_id) }}</b></p>            
-            <div class="right-align">
-                <p>{{ q.total_amount }}</p>
-                <button type="button">Edit Quote</button>
+    <main>
+        <!-- CREATE A QUOTE -->
+        <div class="create-quote">
+            <!-- HEADER -->
+            <div class="quotes-header">
+                <h3>Create a New Quote:</h3>
+            </div>
+            <p v-if="error" class="error-text">{{ error }}</p>
+            <p v-if="loadingCustomers" class="loading-text">Loading customers from legacy database...</p>
+            
+            <!-- SELECT A CUSTOMER -->
+            <div class="select-customer" v-if="!loadingCustomers">
+                <form>
+                    <label for="customer-select">Select a customer: </label>
+                    <select id="customer-select" v-model="customerSelectID">
+                        <option disabled value="">-- choose a customer --</option>
+                        <option v-for="c in customers" :key="c.id" :value="c.id">
+                            {{ c.name }}
+                        </option>
+                    </select>
+                    <button type="button" :disabled="!customerSelectID" @click="openNewQuoteOverlay">New Quote</button>
+                </form>
+                <i>{{ customers.length }} customers found</i>
             </div>
         </div>
-    </div>
-    
-    <NewQuoteCard v-model:open="showNewQuoteOverlay" :customers="customers" :customer="selectedCustomer" @saved="loadCurrentQuotes" />
+        
+        <hr />
+        <!-- CURRENT QUOTES LIST -->
+        <div class="current-quotes-list">
+            <div class="quotes-header">
+                <h3>Current Quotes:</h3>
+            </div>
+            <i>{{ quotes.length }} quotes found</i>
+            <div class="quote-card" v-for="q in sortedQuotes" :key="q.quote_id" :value="q.quote_id">
+                <p>[ {{ q.quote_id }} ] : <b>{{ customerName(q.customer_id) }}</b></p>            
+                <div class="right-align">
+                    <p>{{ q.total_amount }}</p>
+                    <button type="button">Edit Quote</button>
+                </div>
+            </div>
+        </div>
+        
+        <QuoteCard v-model:open="showNewQuoteOverlay" :customers="customers" :customer="selectedCustomer" @saved="loadCurrentQuotes" />
+    </main>
     
     
     
 </template>
 
 <style scoped>
+
 .quotes-header {
     display: flex;
     align-items: center;

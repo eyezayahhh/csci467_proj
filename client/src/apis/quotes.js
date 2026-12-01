@@ -34,9 +34,9 @@ export function getListItems(quote_id) {}
 // TODO : get quote list item from ID front-end api call
 export function getListItemByID(quote_id, list_item_id) {}
 
-// TODO : add quote list item front-end api call
+// add list item front-end api call
 export function addListItem(listItem) {
-
+  return post('/api/quotes/list_items', listItem)
 }
 
 // TODO : remove quote list item front-end api call 
