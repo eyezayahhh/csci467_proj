@@ -1,4 +1,6 @@
 <script setup>
+// TODO : format and clamp item cost decimal and discount
+
 import { ref, computed } from 'vue';
 import { getUserID } from '../authenticator'
 import { addListItem, addQuote } from '@/apis/quotes';
@@ -47,7 +49,6 @@ function closeOverlay() {
 
 const creatingQuote = ref(false);
 
-// TODO : POST new quote, emit('saved'), then close overlay
 async function createNewQuote() {
     error.value = ''
 
@@ -142,7 +143,6 @@ function toggleListItemLock(item) {
                     <h4>List Items:</h4>
                     <button type="button" @click="createListItem">New</button>
                 </div>
-                <hr v-if="!newListItems.length==0"/>
                 <div class="list-item-row" v-for="item in newListItems" :key="item.tempId">
                     <input class="item-name" type="text" v-model="item.itemName" :disabled="item.locked" placeholder="    Item Name">
                     <label class="item-price">
@@ -163,8 +163,7 @@ function toggleListItemLock(item) {
                 <div class="new-quote-container-header">
                     <h4>Secret Notes:</h4>
                     <button type="button">New</button>
-                </div>
-                <hr v-if="!newSecretNotes.length==0"/>
+                </div> 
             </div>
 
             <br><hr /><br>
@@ -252,7 +251,6 @@ function toggleListItemLock(item) {
     min-width: 0;
     border: 1px solid #bbb;
     border-radius: 4px;
-    
 }
 
 .item-name {

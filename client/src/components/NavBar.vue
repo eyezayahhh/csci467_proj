@@ -1,24 +1,17 @@
 <script setup>
-// TODO : update README.md
-// TODO : update navigation bar to role based (admin = "ASSOCIATES" "QUOTES"; associate = "[NAME]" "LOGOUT") 
-import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { user, logout } from '../authenticator' 
+import { user, logout, isAdmin, isHQ } from '../authenticator' 
 
 const router = useRouter()
 
-function login() {
-    router.push('/login')
-}
+// go to login page (check for session)
+function login() { router.push('/login') }
 
-function goToAssociatePage() {
-    router.push('/associate')
-}
+// go to associate page (return to login if session not restored)
+function goToAssociatePage() { router.push('/associate') }
 
-async function handleLogout() {
-    await logout()
-    login()
-}
+// logout, then return to login page
+async function handleLogout() { await logout(); login() }
 
 </script>
 
@@ -30,7 +23,13 @@ async function handleLogout() {
                 <li class="nav-right-align"><button type="button" class="hollow-button" @click="goToAssociatePage">{{ user?.name }}</button></li>
                 <li><button class="hollow-button" @click="handleLogout">Log out</button></li>
             </template>
-            <li v-else class="nav-right-align"><button class="hollow-button" @click="login">Associate Log in</button></li>
+            <template v-else-if="isAdmin">
+                <li><button class="hollow-button" @click="() => { router.push('/login') }">Associate Log in</button></li>
+                <li class="nav-right-align">
+                    <button class="hollow-button" @click="() => { router.push('/admin/quotes')}">Quotes</button>
+                    <button class="hollow-button" @click="() => { router.push('/admin')}">Our Sales Associates</button>
+                </li> 
+            </template>
         </ul>
     </nav>
 </template>
@@ -67,5 +66,9 @@ async function handleLogout() {
     display: block;
     color: black;
     padding: 14px 16px;
+}
+
+.nav-bar ul li button {
+    margin-right: 16px;
 }
 </style>

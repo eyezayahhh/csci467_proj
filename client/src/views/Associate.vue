@@ -7,63 +7,23 @@
 */
 
 import { ref, computed, onMounted } from 'vue'
-import { getCustomers } from '../apis/customers'
-import { getUserName, getUserID } from '../authenticator'
-
-import { getQuotesByAssociateID } from '@/apis/quotes';
+import { getUserName } from '../authenticator'
 import NewQuoteCard from '@/cards/NewQuoteCard.vue';
 
-// customer list
-const loadingCustomers = ref(false);
-const customers = ref([]);
-const error = ref('');
+import { useCustomers } from '@/composables/customers';
+const { customers, loading_customers, customer_error, loadCustomers, customerName } = useCustomers()
+onMounted(loadCustomers)
 
-// load customers on page loaded
-async function loadCustomers() {
-    loadingCustomers.value = true;
-    customerSelectID.value = '';
-    
-    try {
-        customers.value = await getCustomers();
-        error.value = '' 
-    } catch (err) { 
-        error.value = err.message; 
-    } finally {
-        loadingCustomers.value = false;
-    }
-}
+import { useQuotes } from '@/composables/quotes';
+const { quotes, loading_quotes, quotes_error, loadQuotes, loadQuotesByAssociateID } = useQuotes()
+onMounted(loadQuotes)
 
-
-// new quote form
+// select customer
 const customerSelectID = ref('')
 const showNewQuoteOverlay = ref(false)
 const selectedCustomer = computed(() =>
     customers.value.find(c => c.id === customerSelectID.value)
 )
-
-// new quote input data
-const quoteContactEmail = ref('')   // required contact email 
-const newListItems = ref([])    // list of list items
-const newSecretNotes = ref([])  // list of secret quotes
-
-const newQuoteSubtotal = computed(() => {
-    if (newListItems.value.length == 0) return 0;
-
-    return newListItems.value.reduce((sum, item) => sum + Number(item.value), 0)
-})
-
-
-const discount = ref(0);
-const isPercentageDiscount = ref(true);
-
-// TODO : format subtotal and total
-const newQuoteTotal = computed(() => {
-    if (isPercentageDiscount.value) { // percentage discount
-        return newQuoteSubtotal * (1 - discount / 100)                
-    } else { // amount discount
-        return Math.max(0, newQuoteSubtotal - discount)
-    }
-})
 
 function openNewQuoteOverlay() {
     if (customerSelectID.value == '') return false
@@ -71,17 +31,7 @@ function openNewQuoteOverlay() {
     showNewQuoteOverlay.value = true;
 }
 
-function closeNewQuoteOverlay() { showNewQuoteOverlay.value = false; }
-
-// current quotes & creating new quotes
-const loadingQuotes = ref(false);
-const customerByID = computed(() => new Map(customers.value.map(c => [c.id, c])))
-
-function customerName(id) {
-    return customerByID.value.get(id)?.name ?? 'Unknown Customer'
-} 
-
-const quotes = ref([]);
+// sorted list of quoted by creation datetime
 const sortedQuotes = computed(() => {
     const sortedQuotes = [...quotes.value].sort((a, b) => {
         const dateDiff = new Date(b.creation_date) - new Date(a.creation_date);
@@ -90,26 +40,9 @@ const sortedQuotes = computed(() => {
     return sortedQuotes
 })
 
-// TODO : load quotes with a 'created' state by associate with matching id
-async function loadCurrentQuotes() {
-    loadingQuotes.value = true
-
-    try {
-        quotes.value = await getQuotesByAssociateID(getUserID());
-        error.value = '';
 
 
 
-        customerSelectID.value = '';
-    } catch (err) {
-        error.value = err.message;
-    } finally {
-        loadingQuotes.value = false;
-    }
-}
-
-onMounted(loadCustomers)
-onMounted(loadCurrentQuotes)
 </script>
 
 <template>
@@ -119,12 +52,12 @@ onMounted(loadCurrentQuotes)
             <!-- HEADER -->
             <div class="header">
                 <h3>Create a New Quote:</h3>
+                <p v-if="loading_customers" class="loading-text">Loading customers from legacy database...</p>
+                <p v-else-if="customer_error" class="error-text">{{ customer_error }}</p>
             </div>
-            <p v-if="error" class="error-text">{{ error }}</p>
-            <p v-if="loadingCustomers" class="loading-text">Loading customers from legacy database...</p>
             
             <!-- SELECT A CUSTOMER -->
-            <div class="select-customer" v-if="!loadingCustomers">
+            <div class="select-customer" v-if="!loading_customers">
                 <div class="customer-row">
                     <label for="customer-select" style="padding-right: 8px;">Select a customer: </label><br>
                     <select id="customer-select" v-model="customerSelectID">
@@ -146,7 +79,9 @@ onMounted(loadCurrentQuotes)
         <div class="current-quotes-list">
             <div class="header">
                 <h3>Current Quotes:</h3>
-                <i>{{ quotes.length > 1 ? `${quotes.length} quotes` : `${quotes.length} quote` }} found</i>
+                <p v-if="loading_quotes" class="loading-text">Loading quotes...</p>
+                <p class="error-text" v-else-if="quotes_error">{{ quotes_error }}</p>
+                <i v-else>{{ quotes.length > 1 ? `${quotes.length} quotes` : `${quotes.length} quote` }} found</i>
             </div>
             <div class="quote-card" v-for="q in sortedQuotes" :key="q.quote_id" :value="q.quote_id">
                 <p>[ {{ q.quote_id }} ] : <b>{{ customerName(q.customer_id) }}</b></p>            
@@ -158,7 +93,7 @@ onMounted(loadCurrentQuotes)
         </div>
         <br>
         
-        <NewQuoteCard v-model:open="showNewQuoteOverlay" :customers="customers" :customer="selectedCustomer" @saved="loadCurrentQuotes" />
+        <NewQuoteCard v-model:open="showNewQuoteOverlay" :customers="customers" :customer="selectedCustomer" @saved="loadQuotesByAssociateID" />
     </main>
     
     

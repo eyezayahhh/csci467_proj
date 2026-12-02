@@ -1,10 +1,10 @@
 <script setup>
-// TODO : style login page
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { login, user } from '@/authenticator'
+import { login } from '@/authenticator'
 
 const router = useRouter()
+
 const name = ref('')
 const password = ref('')
 const error = ref('')
@@ -47,9 +47,8 @@ async function handleLogin() {
 
 <style scoped>
 
-
 .login-card {
-  margin: auto;                          /* centers the card in .main-content */
+  margin: auto;
   padding: 32px;
   background-color: #fff;
   border-radius: 12px;

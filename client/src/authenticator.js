@@ -4,10 +4,10 @@ import { request } from './apis/api'
 
 export const user = ref(null)
 export const isLoggedIn = computed(() => user.value !== null)
+export const isAdmin = ref(false)
+export const isHQ = ref(false)
 
 let loaded = false
-
-// TODO : error handling to front-end
 
 export function getUserID() {
     if (user.value == null) return;
@@ -26,6 +26,7 @@ export async function loadUser() {
         user.value = await request('/api/me')
     } catch (err) {
         user.value = null
+        return err.message;
     } finally {
         loaded = true
     }
