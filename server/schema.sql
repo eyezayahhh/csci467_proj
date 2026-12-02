@@ -29,21 +29,19 @@ CREATE TABLE Quotes(
     total_amount DECIMAL(11,2) NOT NULL, -- max = $999,999,999.99
 
     FOREIGN KEY (associate_id) REFERENCES Associate(associate_id)
-);
+) AUTO_INCREMENT = 1;
 
--- TODO : add quotes for second test associate
+INSERT INTO Quotes (associate_id, customer_id, email, total_amount) VALUES
+    -- 3 test quotes for john
+    (1, 17, "test1@email.com", 123456.78),
+    (1, 123, "test2@email.com", 654641.45),
+    (1, 65, "test3@email.com", 34287.23),
+    -- 3 test quotes for mary
+    (2, 23, "test4@email.com", 456312.12),
+    (2, 23, "test4@email.com", 895312.37);
 
--- test quotes
-INSERT INTO Quotes (associate_id, customer_id, email, total_amount)
-VALUES (1, 17, "test1@email.com", 123456.78);
-
-INSERT INTO Quotes (associate_id, customer_id, email, total_amount)
-VALUES (1, 123, "test2@email.com", 654641.45);
-
-
-
-CREATE TABLE QuoteItem(
-    quote_item_id INT AUTO_INCREMENT PRIMARY KEY,
+CREATE TABLE QuoteItems(
+    item_id INT AUTO_INCREMENT PRIMARY KEY,
     quote_id INT NOT NULL,
 
     item_name VARCHAR(255) NOT NULL,
@@ -52,15 +50,53 @@ CREATE TABLE QuoteItem(
     FOREIGN KEY (quote_id) REFERENCES Quotes(quote_id)
 );
 
--- TODO : add 3 test list items for each quote for each associates
+INSERT INTO QuoteItems (quote_id, item_name, item_cost) VALUES
+    -- quote 1 (John)
+    (1, 'Repotting', 45.00),
+    (1, 'Potting soil', 18.50),
+    (1, 'Pruning', 30.00),
+    -- quote 2 (John)
+    (2, 'Fertilizer', 12.25),
+    (2, 'Pest treatment', 35.00),
+    (2, 'Watering system', 70.00),
+    -- quote 3 (John)
+    (3, 'Plant stand', 25.00),
+    (3, 'Grow light', 55.00),
+    (3, 'Pruning', 30.00),
+    -- quote 4 (Mary)
+    (4, 'Large planter', 89.99),
+    (4, 'Potting soil', 18.50),
+    (4, 'Repotting', 45.00),
+    -- quote 5 (Mary)
+    (5, 'Root rot treatment', 32.75),
+    (5, 'Fertilizer', 12.25),
+    (5, 'Moss pole', 15.00);
 
-CREATE TABLE QuoteSecretNote(
-    quote_note_id INT AUTO_INCREMENT PRIMARY KEY,
+
+CREATE TABLE QuoteNotes(
+    note_id INT AUTO_INCREMENT PRIMARY KEY,
     quote_id INT NOT NULL,
     
-    note VARCHAR(255) NOT NULL,
+    note VARCHAR(1000) NOT NULL,
 
-    FOREIGN KEY (quote_id) REFERENCES Quote(quote_id)
+    FOREIGN KEY (quote_id) REFERENCES Quotes(quote_id)
 );
+
+INSERT INTO QuoteNotes (quote_id, note) VALUES
+    -- Quote 1 (John)
+    (1, 'Customer is price sensitive, can go down 10% if needed.'),
+    (1, 'Prefers morning appointments.'),
+    -- Quote 2 (John)
+    (2, 'Repeat customer, offer loyalty discount.'),
+    (2, 'Owns several large plants, upsell the watering system.'),
+    -- Quote 3 (John)
+    (3, 'Decision maker is out until next week.'),
+    (3, 'Asked about a maintenance plan.'),
+    -- Quote 4 (Mary)
+    (4, 'Competitor quoted lower, be ready to match.'),
+    (4, 'Wants delivery included in the price.'),
+    -- Quote 5 (Mary)
+    (5, 'Budget is firm, do not exceed original total.'),
+    (5, 'Follow up by phone, not email.');
 
 -- TODO : add 3 test secret notes for each quote for each associates
