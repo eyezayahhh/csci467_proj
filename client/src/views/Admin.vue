@@ -26,19 +26,30 @@ const newAssociateName = ref('');
 const newAssociatePassword = ref('');
 const passwordConfirm = ref('');
 
+async function addAssociate() {
+    if (!newAssociateName.value || !newAssociatePassword.value || !passwordConfirm.value) {
 
+    }
+
+    
+    try {
+
+    } catch (err) { error.value = err.message; }
+
+    loadAssociates()
+}
 
 onMounted(loadAssociates)
 </script>
 
 <template>
     <!-- HEADER -->
-    <h3>Our Sales Associates:</h3>
-    <hr/>
-    <i v-if="loadingAssociates">Loading Associates...</i>
-    <i v-if="associates.length==0">No associates found.</i>
-    <i v-else>{{ associates.length }} associates found</i>
-    <br><br>
+    <div class="header">
+        <h3>Our Sales Associates:</h3>
+        <i v-if="loadingAssociates">Loading Associates...</i>
+        <i v-if="associates.length==0">No associates found.</i>
+        <i v-else>{{ associates.length }} associates found</i>
+    </div>
 
     <!-- ASSOCIATE CARD -->
     <div class="associate-card" v-for="a in associates" :key="a.id" :value="a.id">
@@ -50,8 +61,10 @@ onMounted(loadAssociates)
     </div>
 
     <!-- NEW ASSOCAITE -->
-    <hr>
-    <h3>Add a new Associate:</h3>
+    <br><hr>
+    <div class="header">
+        <h3>Add a new Associate:</h3>
+    </div>
     <form class="create-associate" @submit.reject="addAssociate">
         <div class="associate-info">
             <label for="associate-name">Name: </label>
@@ -62,7 +75,7 @@ onMounted(loadAssociates)
             <input type="password" name="confirm-password" v-model="passwordConfirm" placeholder="Confirm password"><br>
         </div>
         
-        <button type="submit" class="right-align">Add Associate</button>
+        <button type="submit" class="primary-button" style="width:50%">Add Associate</button>
     </form>
 </template>
 
@@ -93,6 +106,9 @@ onMounted(loadAssociates)
 .create-associate {
     background-color: #eee;
     padding: 16px;
+    align-items: center;
+    display: flex;
+    flex-direction: column;
 }
 
 .associate-info {

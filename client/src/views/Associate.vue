@@ -1,6 +1,5 @@
 <script setup>
 /* 
-    TODO : style associate page
     TODO : add list items (add/edit/remove)
     TODO : add secret nots (add/edit/remove)
     TODO : add discount implementation (% and between 0-100 for percentage; >0 for amount)
@@ -11,8 +10,8 @@ import { ref, computed, onMounted } from 'vue'
 import { getCustomers } from '../apis/customers'
 import { getUserName, getUserID } from '../authenticator'
 
-import { getQuotesByAssociateID, addQuote } from '@/apis/quotes';
-import QuoteCard from '@/cards/QuoteCard.vue';
+import { getQuotesByAssociateID } from '@/apis/quotes';
+import NewQuoteCard from '@/cards/NewQuoteCard.vue';
 
 // customer list
 const loadingCustomers = ref(false);
@@ -118,7 +117,7 @@ onMounted(loadCurrentQuotes)
         <!-- CREATE A QUOTE -->
         <div class="create-quote">
             <!-- HEADER -->
-            <div class="quotes-header">
+            <div class="header">
                 <h3>Create a New Quote:</h3>
             </div>
             <p v-if="error" class="error-text">{{ error }}</p>
@@ -126,29 +125,29 @@ onMounted(loadCurrentQuotes)
             
             <!-- SELECT A CUSTOMER -->
             <div class="select-customer" v-if="!loadingCustomers">
-                    <div class="customer-row">
-                        <label for="customer-select" style="padding-right: 8px;">Select a customer: </label><br>
-                        <select id="customer-select" v-model="customerSelectID">
-                            <option disabled value="">-- choose a customer --</option>
-                            <option v-for="c in customers" :key="c.id" :value="c.id">
-                                {{ c.name }}
-                            </option>
-                        </select>
-                        <i style="margin-left:auto">{{ customers.length }} customers found</i>
-                    </div>
-                    <br>
-                    <button type="button" class="primary-button" :disabled="!customerSelectID" @click="openNewQuoteOverlay" style="width:100%">New Quote</button>
-                    <br>
+                <div class="customer-row">
+                    <label for="customer-select" style="padding-right: 8px;">Select a customer: </label><br>
+                    <select id="customer-select" v-model="customerSelectID">
+                        <option disabled value="">-- choose a customer --</option>
+                        <option v-for="c in customers" :key="c.id" :value="c.id">
+                            {{ c.name }}
+                        </option>
+                    </select>
+                    <i style="margin-left:auto">{{ customers.length ? `${customers.length} customers` : `${customers.length} customer` }} found</i>
                 </div>
+                <br>
+                <button type="button" class="primary-button" :disabled="!customerSelectID" @click="openNewQuoteOverlay" style="width:100%">New Quote</button>
+                <br>
+            </div>
         </div>
         
-        <br><hr />
+        <br><hr>
         <!-- CURRENT QUOTES LIST -->
         <div class="current-quotes-list">
-            <div class="quotes-header">
+            <div class="header">
                 <h3>Current Quotes:</h3>
+                <i>{{ quotes.length > 1 ? `${quotes.length} quotes` : `${quotes.length} quote` }} found</i>
             </div>
-            <i>{{ quotes.length }} quotes found</i>
             <div class="quote-card" v-for="q in sortedQuotes" :key="q.quote_id" :value="q.quote_id">
                 <p>[ {{ q.quote_id }} ] : <b>{{ customerName(q.customer_id) }}</b></p>            
                 <div class="right-align">
@@ -159,7 +158,7 @@ onMounted(loadCurrentQuotes)
         </div>
         <br>
         
-        <QuoteCard v-model:open="showNewQuoteOverlay" :customers="customers" :customer="selectedCustomer" @saved="loadCurrentQuotes" />
+        <NewQuoteCard v-model:open="showNewQuoteOverlay" :customers="customers" :customer="selectedCustomer" @saved="loadCurrentQuotes" />
     </main>
     
     
@@ -174,12 +173,7 @@ onMounted(loadCurrentQuotes)
     max-height: 2rem;
 }
 
-.quotes-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    max-height: 2rem;
-}
+
 
 .quote-card {
     display: flex;

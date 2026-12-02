@@ -26,9 +26,9 @@ async function handleLogout() {
     <nav class="nav-bar">
         <ul>
             <li><span class="nav-title">Plant Repair Services Portal</span></li>
-            <template v-if="user">
-                <li><button type="button" class="hollow-button" @click="goToAssociatePage">{{ user?.name }}</button></li>
-                <li class="nav-right-align"><button class="hollow-button" @click="handleLogout">Log out</button></li>
+            <template v-if="user" class="nav-right-align">
+                <li class="nav-right-align"><button type="button" class="hollow-button" @click="goToAssociatePage">{{ user?.name }}</button></li>
+                <li><button class="hollow-button" @click="handleLogout">Log out</button></li>
             </template>
             <li v-else class="nav-right-align"><button class="hollow-button" @click="login">Associate Log in</button></li>
         </ul>
@@ -60,8 +60,7 @@ async function handleLogout() {
 }
 
 .nav-right-align {
-    float: right;
-    
+    margin-left: auto;
 }
 
 .nav-bar ul li {

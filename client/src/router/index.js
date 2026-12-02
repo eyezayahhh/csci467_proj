@@ -19,7 +19,7 @@ const routes = [
 const router = createRouter({ history: createWebHistory(), routes })
 
 router.beforeEach(async (to) => {
-  if ((to.path === '/admin') || (to.path === '/hq')) return true
+  if ((to.path === '/admin') || (to.path === '/hq/quotes') || (to.path === '/hq/orders')) return true
 
   if (!user.value) await loadUser() // restore the session after a page refresh
 

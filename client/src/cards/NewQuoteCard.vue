@@ -35,7 +35,15 @@ const newQuoteTotal = computed(() => {
 })
 
 function openOverlay() { open.value = true }
-function closeOverlay() { open.value = false } // TODO : check for unsaved changes
+function closeOverlay() { 
+    quoteContactEmail.value = ''
+    newSecretNotes.value = []
+    newListItems.value = []
+    discount.value = 0
+    isPercentageDiscount.value = false
+    
+    open.value = false 
+}
 
 const creatingQuote = ref(false);
 
@@ -53,6 +61,7 @@ async function createNewQuote() {
     for (const item of newListItems.value) {
         if (!item.itemName?.trim()) { error.value = 'Every list item needs a name'; return }
         if (item.value === '' || item.value == null) { error.value = `"${item.itemName}" needs an amount`; return }
+        if (item.locked === false) { error.value = 'All quotes must be locked'; return }
     }
 
     creatingQuote.value = true;
@@ -92,11 +101,15 @@ let nextTempID = 1 // temporary key for unsaved changes
 
 // create a set of list items for a set quote
 async function createListItem() {
-    newListItems.value.push({ tempId: nextTempID++, itemName: '', value: 0})
+    newListItems.value.push({ tempId: nextTempID++, itemName: '', value: 0, locked: false})
 }
 
 async function removeListItem(tempId) {
     newListItems.value = newListItems.value.filter(i => i.tempId !== tempId)
+}
+
+function toggleListItemLock(item) {
+    item.locked = !item.locked
 }
 
 </script>
@@ -131,15 +144,16 @@ async function removeListItem(tempId) {
                 </div>
                 <hr v-if="!newListItems.length==0"/>
                 <div class="list-item-row" v-for="item in newListItems" :key="item.tempId">
-                    <input class="item-name" type="text" v-model="item.itemName" placeholder="    Item Name">
+                    <input class="item-name" type="text" v-model="item.itemName" :disabled="item.locked" placeholder="    Item Name">
                     <label class="item-price">
                         <b>$</b>
-                        <input type="number" v-model.number="item.value" min="0" step="0.01">
+                        <input type="number" v-model.number="item.value" min="0" step="0.01" :disabled="item.locked">
                     </label>
                     <div class="button-container">
-                        <button type="button">Edit</button>
-                        <button type="button" @click="removeListItem(item.tempId)">Remove</button>
-                        <button type="button">Lock</button>
+                        <button type="button" @click="item.locked = !item.locked" style="width:12vh">
+                            {{ item.locked ? 'Unlock' : 'Lock' }}
+                        </button>
+                        <button :disabled="item.locked" type="button" @click="removeListItem(item.tempId)">Remove</button>
                     </div>
                 </div>
             </div>
@@ -158,9 +172,11 @@ async function removeListItem(tempId) {
             <div class="finalize-container">
                 <div class="totals-container">
                     <label for="discount-input"><b>Discount: </b></label>
-                    <input type="number" name="discount-input" v-model.number="discount">
+                    <input type="number" name="discount-input" v-model.number="discount"><br><br>
+                    
                     <input type="radio" id="percentage-discount" v-model="isPercentageDiscount" value="true">
                     <label for="percentage-discount">Percentage</label><br>
+                    
                     <input type="radio" id="amount-discount" v-model="isPercentageDiscount" value="false">
                     <label for="amount-discount">Amount</label><br>
 
@@ -272,8 +288,9 @@ async function removeListItem(tempId) {
 
 .finalize-container {
     display: flex;
-    align-items: top;
+    align-items: end;
     justify-content: space-between;
+    min-width: 60%;
 }
 
 .create-container {
