@@ -30,7 +30,8 @@ import NavBar from './components/NavBar.vue'
   margin: auto;
   padding: 1rem;
   max-width: 960px;
-  background-color: #fafafa;
+  background-color: #f9f9f9;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   height: auto;
 }
 

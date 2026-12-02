@@ -21,7 +21,7 @@ export function addQuote(quote) {
 
 // TODO : delete quote front-end api call
 export function deleteQuote(id) {
-    // ! DELETE LIST ITEMS AND SECRET NOTES
+    // TODO : front-end makes delete quote call; back-end deletes list items and notes with it
 }
 
 // TODO : update quote data front-end api call

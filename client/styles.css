@@ -8,3 +8,135 @@ hr {
       border: none;
       height: 1px;
 }
+
+
+
+.estedad-title {
+  font-family: "Estedad", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 900;
+  font-style: normal;
+}
+
+h3 {
+  font-family: "Estedad", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 700;
+  font-style: normal;
+}
+
+h4 {
+  font-family: "Estedad", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 700;
+  font-style: normal;
+}
+
+p {
+      font-family: "Estedad", sans-serif;
+      font-optical-sizing: auto;
+      font-weight: 400;
+      font-style: normal;
+}
+
+label {
+      font-family: "Estedad", sans-serif;
+      font-optical-sizing: auto;
+      font-weight: 400;
+      font-style: normal;
+}
+
+input {
+      font-family: "Estedad", sans-serif;
+      font-optical-sizing: auto;
+      font-weight: 450;
+      font-style: normal;
+}
+
+i {
+      font-family: "Estedad", sans-serif;
+      font-optical-sizing: auto;
+      font-weight: 350;
+      font-style: italic;
+}
+
+li {
+      font-family: "Estedad", sans-serif;
+      font-optical-sizing: auto;
+      font-weight: 400;
+      font-style: normal;
+}
+
+button {
+      border: 1px solid #aaa;
+      background-color: #ccc;
+      border-radius: 4px;
+      min-width: 6rem;
+      height: 1.5rem;
+
+      font-family: "Estedad", sans-serif;
+      font-optical-sizing: auto;
+      font-weight: 600;
+      font-style: normal;
+}
+
+button:hover {
+      border: 1px solid #aaa;
+      background-color: #bbb;
+      border-radius: 4px;
+      min-width: 6rem;
+      height: 1.5rem;
+
+      font-family: "Estedad", sans-serif;
+      font-optical-sizing: auto;
+      font-weight: 600;
+      font-style: normal;
+}
+
+.primary-button {
+      color: #fafafa;
+      border: 1px solid #179246;
+      background-color: #2fc769;
+      border-radius: 4px;
+      min-width: 6rem;
+      font-family: "Estedad", sans-serif;
+      font-optical-sizing: auto;
+      font-weight: 600;
+      font-style: normal;
+}
+
+.primary-button:hover {
+      color: #fafafa;
+      border: 1px solid #0b642d;
+      background-color: #179246;
+      border-radius: 4px;
+      min-width: 6rem;
+      font-family: "Estedad", sans-serif;
+      font-optical-sizing: auto;
+      font-weight: 600;
+      font-style: normal;
+}
+
+.primary-button:disabled {
+      color: #d9e0db;
+      border: 1px solid #179246;
+      background-color: #5fc789;
+      border-radius: 4px;
+      min-width: 6rem;
+      font-family: "Estedad", sans-serif;
+      font-optical-sizing: auto;
+      font-weight: 600;
+      font-style: normal;
+}
+
+.hollow-button {
+      border: 1px solid #fafafa;
+      background-color: #2fc76900;
+      color: #fafafa;
+}
+
+.hollow-button:hover {
+      border: 1px solid #fafafa;
+      background-color: #4141413a;
+      color: #fafafa;
+}

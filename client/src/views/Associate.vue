@@ -126,21 +126,23 @@ onMounted(loadCurrentQuotes)
             
             <!-- SELECT A CUSTOMER -->
             <div class="select-customer" v-if="!loadingCustomers">
-                <form>
-                    <label for="customer-select">Select a customer: </label>
-                    <select id="customer-select" v-model="customerSelectID">
-                        <option disabled value="">-- choose a customer --</option>
-                        <option v-for="c in customers" :key="c.id" :value="c.id">
-                            {{ c.name }}
-                        </option>
-                    </select>
-                    <button type="button" :disabled="!customerSelectID" @click="openNewQuoteOverlay">New Quote</button>
-                </form>
-                <i>{{ customers.length }} customers found</i>
-            </div>
+                    <div class="customer-row">
+                        <label for="customer-select" style="padding-right: 8px;">Select a customer: </label><br>
+                        <select id="customer-select" v-model="customerSelectID">
+                            <option disabled value="">-- choose a customer --</option>
+                            <option v-for="c in customers" :key="c.id" :value="c.id">
+                                {{ c.name }}
+                            </option>
+                        </select>
+                        <i style="margin-left:auto">{{ customers.length }} customers found</i>
+                    </div>
+                    <br>
+                    <button type="button" class="primary-button" :disabled="!customerSelectID" @click="openNewQuoteOverlay" style="width:100%">New Quote</button>
+                    <br>
+                </div>
         </div>
         
-        <hr />
+        <br><hr />
         <!-- CURRENT QUOTES LIST -->
         <div class="current-quotes-list">
             <div class="quotes-header">
@@ -155,6 +157,7 @@ onMounted(loadCurrentQuotes)
                 </div>
             </div>
         </div>
+        <br>
         
         <QuoteCard v-model:open="showNewQuoteOverlay" :customers="customers" :customer="selectedCustomer" @saved="loadCurrentQuotes" />
     </main>
@@ -164,12 +167,18 @@ onMounted(loadCurrentQuotes)
 </template>
 
 <style scoped>
+.customer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-height: 2rem;
+}
 
 .quotes-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    max-height: 8vh;
+    max-height: 2rem;
 }
 
 .quote-card {
@@ -179,6 +188,7 @@ onMounted(loadCurrentQuotes)
     gap: 1rem;
 
     background-color: #eee;
+    border: 1px solid #ddd;
     padding: 8px;
     padding-left: 16px;
     padding-right: 16px;

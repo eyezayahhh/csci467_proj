@@ -58,6 +58,8 @@ function closeOverlay() { emit('close') }
 }
 
 .overlay-close {
+    background: #f00;
+    min-width: auto;
     background: none;
     border: none;
     font-size: 1.75rem;
