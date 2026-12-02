@@ -43,7 +43,7 @@ function closeOverlay() { emit('close') }
     padding: 1.5rem;
     border-radius: 8px;
     width: 100%;
-    max-width: 500px;
+    max-width: 600px;
     max-height: 85vh;
     overflow-y: auto;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
@@ -58,18 +58,20 @@ function closeOverlay() { emit('close') }
 }
 
 .overlay-close {
-    background: #f00;
-    min-width: auto;
+    min-width: 0;
+    height: 2rem;
+    width: 2rem;
+    padding: 0;
     background: none;
+    border-radius: 50%;
     border: none;
-    font-size: 1.75rem;
+    font-size: 1.4rem;
     cursor: pointer;
     color: inherit;
 }
 
 .overlay-close:hover {
-    border-radius: 32px;
-    background: rgba(0, 0, 0, 0.08);
+    background-color: #ddd;
     color: #222;
 }
 </style>

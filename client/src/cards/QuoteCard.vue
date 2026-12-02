@@ -119,8 +119,8 @@ async function removeListItem(tempId) {
         <hr /><br>
 
         <form @submit.prevent="">
-            <label for="contact-email">Email: </label>
-            <input type="email" name="contact-email" v-model="quoteContactEmail" placeholder="Enter contact email" required>
+            <label for="contact-email"><b>Email: </b></label><br>
+            <input type="email" name="contact-email" v-model="quoteContactEmail" placeholder="Enter contact email" required style="width: 50%"><br><br>
             
 
             <!-- LIST ITEMS -->
@@ -131,9 +131,16 @@ async function removeListItem(tempId) {
                 </div>
                 <hr v-if="!newListItems.length==0"/>
                 <div class="list-item-row" v-for="item in newListItems" :key="item.tempId">
-                    <input type="text" v-model="item.itemName" placeholder="Item Name">
-                    <input type="number" v-model.number="item.value" min="0" step="0.01">
-                    <button type="button" @click="removeListItem(item.tempId)">Remove</button>
+                    <input class="item-name" type="text" v-model="item.itemName" placeholder="    Item Name">
+                    <label class="item-price">
+                        <b>$</b>
+                        <input type="number" v-model.number="item.value" min="0" step="0.01">
+                    </label>
+                    <div class="button-container">
+                        <button type="button">Edit</button>
+                        <button type="button" @click="removeListItem(item.tempId)">Remove</button>
+                        <button type="button">Lock</button>
+                    </div>
                 </div>
             </div>
 
@@ -157,22 +164,25 @@ async function removeListItem(tempId) {
                     <input type="radio" id="amount-discount" v-model="isPercentageDiscount" value="false">
                     <label for="amount-discount">Amount</label><br>
 
-                    <p><b>SUBTOTAL: </b> ${{ newQuoteSubtotal }}</p>
-                    <p><b>TOTAL: </b> ${{ newQuoteTotal }}</p>
+                    <p>
+                        <b>SUBTOTAL: </b> ${{ newQuoteSubtotal }}<br>
+                        <b>TOTAL: </b>${{ newQuoteTotal }}
+                    </p>
+                
                 </div>
 
                 <div class="create-container">
                     <p class="error-text" v-if="error!=''">ERROR: {{ error }}</p>
                     <p><b>Create quote to be edited later:</b><br>Associate is able to make changes before submitting</p>
-                    <button type="button" @click="createNewQuote">Create Quote</button>
+                    <button id="create-button" class="primary-button" type="button" @click="createNewQuote">Create Quote</button>
                 </div>
             </div>
             
             <hr />
 
-            <div class="finalize-container">
+            <div class="submit-container">
                 <p><b>Finalize quote and submit to headquarters:</b><br>Associate cannot make changes after submitting</p>
-                <button type="button" @click="">Submit New Quote</button>
+                <button id="submit-quote-button" class="primary-button" type="button" @click="">Submit New Quote</button>
             </div>
         </form>
     </OverlayCard>
@@ -199,14 +209,65 @@ async function removeListItem(tempId) {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    max-height: 5vh;
+    max-height: 2vh;
 }
 
 .new-quote-container {
     background-color: #eee;
     border-radius: 8px;
-    padding: 1rem;
+    padding: 16px;
     margin-top: 1rem;
+}
+
+.list-item-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    padding: 8px;
+    margin-top: 8px;
+    background-color: #ddd;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+}
+
+.list-item-row input {
+    box-sizing: border-box;
+    min-width: 0;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    
+}
+
+.item-name {
+    flex: 1;
+}
+
+.item-price {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+}
+
+.item-price input {
+    width: 7rem;
+}
+
+.button-container {
+    display: flex;
+    gap: 6px;
+    flex: 0 0 auto;          /* buttons never shrink or get pushed out */
+}
+
+.list-item-row button {
+    min-width: auto;
+    padding: 0 10px;
+    margin-left: 0;          /* gap handles spacing now */
+}
+
+.button-container {
+    display: flex;
 }
 
 .finalize-container {
@@ -215,13 +276,15 @@ async function removeListItem(tempId) {
     justify-content: space-between;
 }
 
-.finalize-container {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
 .create-container {
     text-align: right;
+}
+
+#create-button {
+    width: 100%;
+}
+
+#submit-quote-button {
+    width: 100%;
 }
 </style>

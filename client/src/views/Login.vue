@@ -28,7 +28,7 @@ async function handleLogin() {
 }
 </script>
 
-<template>
+<template >
     <div class="login-card">
         <h3>Associate Login</h3>
         <form @submit.prevent="handleLogin">
@@ -42,8 +42,30 @@ async function handleLogin() {
             <button type="submit" class="primary-button" :disabled="loading">Log in</button>
         </form>
     </div>
+    <br>
 </template>
 
 <style scoped>
 
+
+.login-card {
+  margin: auto;                          /* centers the card in .main-content */
+  padding: 32px;
+  background-color: #fff;
+  border-radius: 12px;
+  border: 1px solid #eee;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.login-card input {
+    width: 18rem;
+}
+
+.login-card button {
+    width: 100%;
+}
 </style>

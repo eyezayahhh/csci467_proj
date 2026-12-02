@@ -26,13 +26,26 @@ import NavBar from './components/NavBar.vue'
 </template>
 
 <style scoped>
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
 .main-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  margin: 0 auto;   /* was "auto"; only horizontal centering is needed now */
+  box-sizing: border-box;
+
   margin: auto;
   padding: 1rem;
-  max-width: 960px;
+  max-width: 850px;
   background-color: #f9f9f9;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  height: auto;
+  
 }
 
 </style>

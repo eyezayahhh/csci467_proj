@@ -4,7 +4,7 @@
 }
 
 hr {
-      background-color: #ddd;
+      background-color: #ccc;
       border: none;
       height: 1px;
 }
@@ -18,38 +18,17 @@ hr {
   font-style: normal;
 }
 
-h3 {
+h1, h2, h3, h4, h5, h6 {
   font-family: "Estedad", sans-serif;
   font-optical-sizing: auto;
-  font-weight: 700;
+  font-weight: 750;
   font-style: normal;
 }
 
-h4 {
-  font-family: "Estedad", sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 700;
-  font-style: normal;
-}
-
-p {
+p, label, li {
       font-family: "Estedad", sans-serif;
       font-optical-sizing: auto;
       font-weight: 400;
-      font-style: normal;
-}
-
-label {
-      font-family: "Estedad", sans-serif;
-      font-optical-sizing: auto;
-      font-weight: 400;
-      font-style: normal;
-}
-
-input {
-      font-family: "Estedad", sans-serif;
-      font-optical-sizing: auto;
-      font-weight: 450;
       font-style: normal;
 }
 
@@ -60,12 +39,23 @@ i {
       font-style: italic;
 }
 
-li {
+b {
       font-family: "Estedad", sans-serif;
       font-optical-sizing: auto;
-      font-weight: 400;
+      font-weight: 600;
       font-style: normal;
 }
+
+
+
+input {
+      font-family: "Estedad", sans-serif;
+      font-optical-sizing: auto;
+      font-weight: 450;
+      font-style: normal;
+}
+
+
 
 button {
       border: 1px solid #aaa;
