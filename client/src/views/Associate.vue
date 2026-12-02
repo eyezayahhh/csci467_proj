@@ -2,7 +2,6 @@
 /* 
     TODO : add list items (add/edit/remove)
     TODO : add secret nots (add/edit/remove)
-    TODO : add discount implementation (% and between 0-100 for percentage; >0 for amount)
     TODO : send new quote to database with updated state (created or finalized)
 */
 

@@ -3,7 +3,7 @@
 
 import { ref, computed } from 'vue';
 import { getUserID } from '../authenticator'
-import { addListItem, addQuote } from '@/apis/quotes';
+import { addListItem, addQuote, addSecretNote } from '@/apis/quotes';
 
 import OverlayCard from '@/components/OverlayCard.vue';
 
@@ -16,7 +16,6 @@ const error = ref('');
 
 // new quote input data
 const quoteContactEmail = ref('')   // required contact email 
-const newSecretNotes = ref([])  // list of secret quotes
 
 const newQuoteSubtotal = computed(() => {
     if (newListItems.value.length == 0) return 0;
@@ -36,13 +35,13 @@ const newQuoteTotal = computed(() => {
     }
 })
 
-function openOverlay() { open.value = true }
-function closeOverlay() { 
+function closeOverlay() {
+    // reset inputs
     quoteContactEmail.value = ''
     newSecretNotes.value = []
     newListItems.value = []
     discount.value = 0
-    isPercentageDiscount.value = false
+    isPercentageDiscount.value = true
     
     open.value = false 
 }
@@ -58,11 +57,17 @@ async function createNewQuote() {
     // no list items in quote
     if (newListItems.value.length == 0) { error.value = 'No list items in quote.'; return }
 
-    // invalid list item (no name or amount)
+    // invalid list item (no name or amount; unlocked)
     for (const item of newListItems.value) {
-        if (!item.itemName?.trim()) { error.value = 'Every list item needs a name'; return }
+        if (!item.itemName?.trim()) { error.value = 'All list items must have an item name'; return }
         if (item.value === '' || item.value == null) { error.value = `"${item.itemName}" needs an amount`; return }
-        if (item.locked === false) { error.value = 'All quotes must be locked'; return }
+        if (item.locked === false) { error.value = 'All list items must be locked'; return }
+    }
+
+    // invalid secret note (no message or unlocked)
+    for (const note of newSecretNotes.value) {
+        if (!note.note?.trim()) { error.value = 'All listed secret notes must have a message.'; return }
+        if (note.locked === false) { error.value = 'All listed secret notes must be locked.'; return}
     }
 
     creatingQuote.value = true;
@@ -88,6 +93,14 @@ async function createNewQuote() {
         // add list items
         for (const item of listItems) { await addListItem(item) }
 
+        // setup secret notes
+        const secretNotes = newSecretNotes.value.map(i => ({
+            quote_id: newQuote.id,
+            note: i.note,
+        }))
+
+        for (const note of secretNotes) { await addSecretNote(note) }
+
         emit('saved')
         closeOverlay();
     } catch (err) {
@@ -97,20 +110,30 @@ async function createNewQuote() {
     }
 }
 
+// list items
 const newListItems = ref([])    // list of list items
-let nextTempID = 1 // temporary key for unsaved changes
+let nextItemTempID = 1 // temporary key for unsaved changes
 
-// create a set of list items for a set quote
+// add empty list item to input list
 async function createListItem() {
-    newListItems.value.push({ tempId: nextTempID++, itemName: '', value: 0, locked: false})
+    newListItems.value.push({ tempId: nextItemTempID++, itemName: '', value: 0, locked: false})
 }
 
 async function removeListItem(tempId) {
     newListItems.value = newListItems.value.filter(i => i.tempId !== tempId)
 }
 
-function toggleListItemLock(item) {
-    item.locked = !item.locked
+// secret notes
+const newSecretNotes = ref([])  // list of secret quotes
+let nextNoteTempID = 1
+
+// add empty secret note to input list
+async function createSecretNote() {
+    newSecretNotes.value.push({ tempId: nextNoteTempID++, note: '', locked: false })
+}
+
+async function removeSecretNote(tempId) {
+    newSecretNotes.value = newSecretNotes.value.filter(i => i.tempId !== tempId)
 }
 
 </script>
@@ -139,10 +162,12 @@ function toggleListItemLock(item) {
 
             <!-- LIST ITEMS -->
             <div class="new-quote-container">
+                <!-- HEADER -->
                 <div class="new-quote-container-header">
                     <h4>List Items:</h4>
                     <button type="button" @click="createListItem">New</button>
                 </div>
+                <!-- LIST ITEM ROW -->
                 <div class="list-item-row" v-for="item in newListItems" :key="item.tempId">
                     <input class="item-name" type="text" v-model="item.itemName" :disabled="item.locked" placeholder="    Item Name">
                     <label class="item-price">
@@ -160,10 +185,21 @@ function toggleListItemLock(item) {
 
             <!-- SECRET NOTES -->
             <div class="new-quote-container">
+                <!-- HEADER -->
                 <div class="new-quote-container-header">
                     <h4>Secret Notes:</h4>
-                    <button type="button">New</button>
+                    <button type="button" @click="createSecretNote">New</button>
                 </div> 
+                <!-- SECRET NOTE ITEM ROW -->
+                <div class="list-item-row" v-for="note in newSecretNotes" :key="note.tempId">
+                    <input type="text" v-model="note.note" :disabled="note.locked" placeholder="    Message" style="flex:1">
+                    <div class="button-container">
+                        <button type="button" @click="note.locked = !note.locked" style="width:12vh">
+                            {{ note.locked ? 'Unlock' : 'Lock' }}
+                        </button>
+                        <button :disabled="note.locked" type="button" @click="removeSecretNote(note.tempId)">Remove</button>
+                    </div>
+                </div>
             </div>
 
             <br><hr /><br>
@@ -271,7 +307,7 @@ function toggleListItemLock(item) {
 .button-container {
     display: flex;
     gap: 6px;
-    flex: 0 0 auto;          /* buttons never shrink or get pushed out */
+    flex: 0 0 auto;
 }
 
 .list-item-row button {
@@ -280,15 +316,11 @@ function toggleListItemLock(item) {
     margin-left: 0;          /* gap handles spacing now */
 }
 
-.button-container {
-    display: flex;
-}
-
 .finalize-container {
     display: flex;
     align-items: end;
     justify-content: space-between;
-    min-width: 60%;
+    min-width: 50%;
 }
 
 .create-container {

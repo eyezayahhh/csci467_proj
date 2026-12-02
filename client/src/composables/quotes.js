@@ -25,6 +25,7 @@ export async function loadQuotesByAssociateID() {
     loading_quotes.value = true
 
     try {
+
         quotes.value = await getQuotesByAssociateID(getUserID())
         quotes_error.value = ''
     } catch (err) {
