@@ -33,6 +33,47 @@ router.post('/', async (request, response) => {
     } catch (err) { internalDatabaseError(response, err) }
 })
 
+// '/api/associates' (PUT) -- update associate
+router.put('/:id', async (request, response) => {
+    try {
+        const { name, address, password, commission } = request.body;
+
+        if ( !name || !address || commission == null )
+            return response.status(400).json({ error: 'Name, address, and commission amount are required to update associate.' })
+
+        if (name.length > 100)
+            return response.status(400).json({ error: 'Associate name must be less than 100 characters.' })
+        
+        if (address.length > 255)
+            return response.status(400).json({ error: 'Associate address must be less than 255 characters.' })
+
+        if (commission > 999999999999.99)
+            return response.status(400).json({ error: 'Associate commission amount exceeded.' })
+
+        const rows = await query('SELECT associate_id FROM Associate WHERE associate_id = ?', [request.params.id])
+        const associate = rows[0]
+
+        if (!associate)
+            return response.status(404).json({ error: `Associate not found with ID ${request.params.id}` })
+
+        if (password) {
+            const passwordHash = await hashPassword(password)
+            await run(
+                'UPDATE Associate SET name = ?, address = ?, commission = ?, password_hash = ? WHERE associate_id = ?',
+                [name, address, commission, passwordHash, request.params.id]
+            )
+        } else {
+            await run(
+                'UPDATE Associate SET name = ?, address = ?, commission = ? WHERE associate_id = ?',
+                [name, address, commission, request.params.id]
+            )
+        }
+
+        response.status(204).end()
+
+    } catch (err) { internalDatabaseError(response, err) }
+})
+
 // '/api/associates' (DELETE) -- delete associate
 router.delete('/:id', async (request, response) => {
     try {
@@ -49,7 +90,6 @@ router.delete('/:id', async (request, response) => {
         } else { internalDatabaseError(response, err) }
     }
 })
-
 
 // '/api/associates/:id' (GET) -- get associate with specified ID
 router.get('/:id', async (request, response) => {

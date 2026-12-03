@@ -3,6 +3,10 @@
 import { ref, onMounted } from 'vue';
 import { addAssociate, removeAssociate } from '@/apis/associates';
 
+import AssociateCard from '@/cards/AssociateCard.vue';
+
+import { formatCurrency } from '@/composables/formatter';
+
 import { useAssociates } from '@/composables/associates';
 const { associates, loading_associates, associates_error, loadAssociates } = useAssociates()
 onMounted(loadAssociates)
@@ -43,11 +47,17 @@ async function createAssociate() {
     } catch (err) { associates_error.value = err.message; }
 }
 
-const showDeleteAssociateAlert = ref(false);
+// edit associate
+const showQuoteCard = ref(false);
+const selectedAssociate = ref(null);
 
+function openAssociateCard(associate) {
+    selectedAssociate.value = associate
+    showQuoteCard.value = true
+}
+
+// delete associate
 async function deleteAssociate(associate_id) {
-    showDeleteAssociateAlert.value = true
-
     await removeAssociate(associate_id)
     loadAssociates()
 }
@@ -66,8 +76,8 @@ async function deleteAssociate(associate_id) {
     <div class="associate-card" v-for="a in associates" :key="a.id" :value="a.id">
         <p>[ {{ a.associate_id }} ] : <b>{{ a.name }}</b></p>            
         <div class="right-align">
-            <p>{{ a.commission }}</p>
-            <button type="button">Edit</button>
+            <p>{{ formatCurrency(a.commission) }}</p>
+            <button type="button" @click="openAssociateCard(a)">Edit</button>
             <button class="destructive-button" type="button" @click="deleteAssociate(a.associate_id)">Remove</button>
         </div>
     </div>
@@ -90,6 +100,8 @@ async function deleteAssociate(associate_id) {
         <p v-if="associates_error" class="error-text" style="text-align: left;"> ERROR: {{ associates_error }}</p>
         <button type="button" class="primary-button" @click="createAssociate" :disabled="creatingAssociate" style="width:50%">Add Associate</button>
     </div>
+
+    <AssociateCard v-model:open="showQuoteCard" :associate="selectedAssociate" @saved="loadAssociates" />
 </template>
 
 <style scoped>
