@@ -82,15 +82,15 @@ setup_database() {
     # create the database and app user (needs root); skip if app can already log in
     if ! app_mysql "$DB_NAME" -e "SELECT 1" >/dev/null 2>&1; then
         echo "Creating database and app user..."
-        run_root_sql ../sql/setup.sql
+        run_root_sql ./sql/setup.sql
     fi
 
     echo "Loading schema..."
-    app_mysql "$DB_NAME" < ../sql/schema.sql
+    app_mysql "$DB_NAME" < ./sql/schema.sql
 
     if $SEED; then
         echo "Loading testing data..."
-        app_mysql "$DB_NAME" < ../sql/seed.sql
+        app_mysql "$DB_NAME" < ./sql/seed.sql
     fi
 }
 
