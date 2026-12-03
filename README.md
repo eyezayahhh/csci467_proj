@@ -37,7 +37,7 @@ Below are test associate accounts used to login and start the quote process:
 ```bash
 mysql -u app -p
 ```
-The password is: `devpassword`. From there you can access your local instance of the project's database directly.
+The password is: `dev`. From there you can access your local instance of the project's database directly.
 ```sql
 SELECT * FROM Quotes;
 ```

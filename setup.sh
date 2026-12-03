@@ -18,7 +18,7 @@ done
 start() {
     echo
     echo "Hello! This script will:"
-    echo "- Has 'mySQL', 'node', and 'npm' installed."
+    echo "- Check if 'mySQL', 'node', and 'npm' are installed."
     echo "- Copy a .env file, and create a database and user to access project database."
     echo "- Run plant_quotes project app, and open in default browser."
     echo "Please make sure the required dependencies are installed."
