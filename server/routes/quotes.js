@@ -195,10 +195,12 @@ router.post('/', async (request, response) => {
 // '/api/quotes/:id' (PUT) -- update a quote
 router.put('/:id', async (request, response) => {
     try {
-        const { contact_email, total_amount, items, notes } = request.body;
+        const { contact_email, total_amount, items, notes, status } = request.body;
+
+        console.log(contact_email, total_amount)
         
         if ( !contact_email || total_amount == null ) // required fields not filled
-            return response.status(400).json({ error: 'Quote ID, contact email, and total amount are required to update quote.' })
+            return response.status(400).json({ error: 'Contact email and total amount are required to update quote.' })
 
         const rows = await query('SELECT * FROM Quotes WHERE quote_id = ?', [request.params.id])
         const quote = rows[0]
@@ -221,11 +223,18 @@ router.put('/:id', async (request, response) => {
 
         const quote_id = request.params.id;
 
-        // update email
-        await run(
-            'UPDATE Quotes SET email = ?, total_amount = ? WHERE quote_id = ?',
-            [contact_email, total_amount, quote_id]
-        )
+        // update quote
+        if (status !== undefined) {
+            await run(
+                'UPDATE Quotes SET email = ?, total_amount = ?, status = ? WHERE quote_id = ?',
+                [contact_email, total_amount, status, quote_id]
+            )
+        } else {
+            await run(
+                'UPDATE Quotes SET email = ?, total_amount = ? WHERE quote_id = ?',
+                [contact_email, total_amount, quote_id]
+            )
+        }
 
         // update list items
         await run('DELETE FROM QuoteItems WHERE quote_id = ?', [quote_id] ) 

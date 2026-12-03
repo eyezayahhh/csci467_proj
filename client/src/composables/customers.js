@@ -7,6 +7,9 @@ const customer_error = ref('')
 
 export const customerByID = computed(() => new Map(customers.value.map(c => [c.id, c])))
 
+export function customerName(id) {
+    return customerByID.value.get(id)?.name ?? 'Unknown Customer'
+} 
 
 export async function loadCustomers() {
     loading_customers.value = true
@@ -20,10 +23,6 @@ export async function loadCustomers() {
         loading_customers.value = false
     }
 }
-
-export function customerName(id) {
-    return customerByID.value.get(id)?.name ?? 'Unknown Customer'
-} 
 
 export function useCustomers() {
   return { customers, loading_customers, customer_error, loadCustomers, customerByID, customerName}

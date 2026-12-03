@@ -30,6 +30,13 @@ async function handleLogout() { await logout(); login() }
                     <button class="hollow-button" @click="() => { router.push('/admin')}">Our Sales Associates</button>
                 </li> 
             </template>
+            <template v-else-if="isHQ">
+                <li><button class="hollow-button" @click="() => { router.push('/login') }">Associate Log in</button></li>
+                <li class="nav-right-align">
+                    <button class="hollow-button" @click="() => { router.push('/hq/quotes')}">Sanction Quotes</button>
+                    <button class="hollow-button" @click="() => { router.push('/hq/orders')}">Process Orders</button>
+                </li> 
+            </template>
         </ul>
     </nav>
 </template>

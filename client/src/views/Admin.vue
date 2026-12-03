@@ -1,5 +1,4 @@
 <script setup>
-// TODO : build admin page (list associates, add/edit/remove associates)
 import { ref, onMounted } from 'vue';
 import { addAssociate, removeAssociate } from '@/apis/associates';
 

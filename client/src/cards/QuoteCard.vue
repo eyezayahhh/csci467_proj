@@ -156,22 +156,70 @@ watch(() => [open.value, props.quote], ([isOpen, quote]) => {
     else if (quote) loadQuoteIntoForm(quote)
 })
 
-async function updateExistingQuote() {
-    error.value = validateForm();
-    if (error.value) return;
+function buildQuotePayload() {
+    return {
+        contact_email: contactEmail.value.trim(),
+        total_amount: roundToCents(total.value),
+        items: listItems.value.map(i => ({
+            item_name: i.itemName.trim(),
+            item_cost: i.value,
+        })),
+        notes: secretNotes.value.map(n => ({ note: n.note.trim() })),
+    }
+}
 
+async function updateExistingQuote() {
+    applyDiscount()
+    error.value = validateForm()
+    if (error.value) return
+
+    creatingQuote.value = true
     try {
-        await updateQuote(props.quote.quote_id, {
-            contact_email: contactEmail.value.trim(),
-            total_amount: roundToCents(total.value),
-            items: listItems.value.map(i => ({ item_name: i.itemName, item_cost: i.value })),
-            notes: secretNotes.value.map(n => ({ note: n.note }))
-        })
+        await updateQuote(props.quote.quote_id, buildQuotePayload())
+        emit('saved')
+        closeOverlay()
+    } catch (err) {
+        error.value = err.message
+    } finally {
+        creatingQuote.value = false
+    }
+}
+
+async function submitQuote() {
+    applyDiscount()                      // make sure a typed discount is included in the total
+    error.value = validateForm()
+    if (error.value) return
+
+    let nextState = 'submitted'
+    if (props.quote?.status === 'submitted') nextState = 'sanctioned'
+    if (props.quote?.status === 'sanctioned') nextState = 'finalized'
+
+    creatingQuote.value = true
+    try {
+        const payload = buildQuotePayload()   // capture before anything resets the form
+        let quoteId
+
+        if (isEditing.value) {
+            quoteId = props.quote.quote_id
+        } else {
+            // create the quote row first, then let the PUT fill in items, notes, and status
+            const created = await addQuote({
+                associate_id: getUserID(),
+                customer_id: props.customer.id,
+                contact_email: payload.contact_email,
+                total_amount: payload.total_amount,
+            })
+            quoteId = created.id
+        }
+
+        await updateQuote(quoteId, { ...payload, status: nextState })
 
         emit('saved')
-        closeOverlay();
-    } catch (err) { 
+        closeOverlay()
+    } catch (err) {
         error.value = err.message
+    } finally {
+        creatingQuote.value = false
     }
 }
 
@@ -238,7 +286,7 @@ async function createNewQuote() {
 
         <form @submit.prevent="">
             <label for="contact-email"><b>Email: </b></label><br>
-            <input type="email" name="contact-email" v-model="contactEmail" placeholder="Enter contact email" required style="width: 50%"><br><br>
+            <input type="email" :disabled="quote?.status !== 'created'" name="contact-email" v-model="contactEmail" placeholder="Enter contact email" required style="width: 50%"><br><br>
             
 
             <!-- LIST ITEMS -->
@@ -246,7 +294,7 @@ async function createNewQuote() {
                 <!-- HEADER -->
                 <div class="new-quote-container-header">
                     <h4>List Items:</h4>
-                    <button type="button" @click="createListItem">New</button>
+                    <button v-if="quote?.status!=='sanctioned'" type="button" @click="createListItem">New</button>
                 </div>
                 <!-- LIST ITEM ROW -->
                 <div class="list-item-row" v-for="item in listItems" :key="item.tempId">
@@ -256,7 +304,7 @@ async function createNewQuote() {
                         <input type="number" v-model.number="item.value" min="0" step="0.01" @blur="item.value = clampToMaxMoney(item.value)" :disabled="item.locked">
                     </label>
                     <div class="button-container">
-                        <button type="button" @click="item.locked = !item.locked" style="width:12vh">
+                        <button v-if="quote?.status!=='sanctioned'" type="button" @click="item.locked = !item.locked" style="width:12vh">
                             {{ item.locked ? 'Unlock' : 'Lock' }}
                         </button>
                         <button :disabled="item.locked" type="button" @click="removeListItem(item.tempId)">Remove</button>
@@ -269,13 +317,13 @@ async function createNewQuote() {
                 <!-- HEADER -->
                 <div class="new-quote-container-header">
                     <h4>Secret Notes:</h4>
-                    <button type="button" @click="createSecretNote">New</button>
+                    <button v-if="quote?.status!=='sanctioned'" type="button" @click="createSecretNote">New</button>
                 </div> 
                 <!-- SECRET NOTE ITEM ROW -->
                 <div class="list-item-row" v-for="note in secretNotes" :key="note.tempId">
                     <input type="text" v-model="note.note" :disabled="note.locked" placeholder="    Message" style="flex:1">
                     <div class="button-container">
-                        <button type="button" @click="note.locked = !note.locked" style="width:12vh">
+                        <button v-if="quote?.status!=='sanctioned'" type="button" @click="note.locked = !note.locked" style="width:12vh">
                             {{ note.locked ? 'Unlock' : 'Lock' }}
                         </button>
                         <button :disabled="note.locked" type="button" @click="removeSecretNote(note.tempId)">Remove</button>
@@ -312,7 +360,7 @@ async function createNewQuote() {
                     <p class="error-text" v-if="error!=''">ERROR: {{ error }}</p>
                     <i v-if="quote == null">Associate is able to make changes before submitting</i>
                     <i v-else>Save changes to be submitted later.</i><br>
-                    <button id="create-button" class="primary-button" type="button" @click="saveQuote">
+                    <button id="create-button" class="primary-button" type="button" @click="saveQuote" >
                         {{ quote == null ? "Create Quote" : "Save Changes" }}
                     </button>
                 </div>
@@ -322,7 +370,9 @@ async function createNewQuote() {
 
             <div class="submit-container">
                 <p><b>Finalize quote and submit to headquarters:</b><br>Associate cannot make changes after submitting</p>
-                <button id="submit-quote-button" class="primary-button" type="button" @click="">Submit New Quote</button>
+                <button id="submit-quote-button" class="primary-button" type="button" @click="saveQuote(); submitQuote()">
+                    {{ quote?.status === 'submitted' ? "Sanction Quote" : quote?.status==='sanctioned' ? "Process PO" :"Submit New Quote" }}
+                </button>
             </div>
         </form>
     </OverlayCard>

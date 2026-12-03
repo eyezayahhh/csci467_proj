@@ -1,7 +1,5 @@
 import { request, post, del, put } from "./api";
 
-// TODO : !!! ORDERS ARE JUST QUOTES WITH A DIFFERENT STATE THAT RESTRICTS EDITABILITY !!!
-
 // ===== QUOTES ===== //
 
 // get all quotes

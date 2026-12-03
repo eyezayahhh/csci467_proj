@@ -1,8 +1,4 @@
 <script setup>
-/* 
-    TODO : send new quote to database with updated state (created or finalized)
-*/
-
 import { ref, computed, onMounted } from 'vue';
 import QuoteCard from '@/cards/QuoteCard.vue';
 
@@ -38,7 +34,9 @@ function openEditQuoteOverlay(quote) {
 
 // sorted list of quoted by creation datetime
 const sortedQuotes = computed(() => {
-    const sortedQuotes = [...quotes.value].sort((a, b) => {
+    const filteredQuotes = [...quotes.value].filter(quote => quote.status === 'created')
+
+    const sortedQuotes = filteredQuotes.sort((a, b) => {
         const dateDiff = new Date(b.creation_date) - new Date(a.creation_date);
         return dateDiff || a.quote_id - b.quote_id;
     });
@@ -82,7 +80,7 @@ const sortedQuotes = computed(() => {
                 <h3>Current Quotes:</h3>
                 <p v-if="loading_quotes" class="loading-text">Loading quotes...</p>
                 <p class="error-text" v-else-if="quotes_error">{{ quotes_error }}</p>
-                <i v-else>{{ quotes.length > 1 ? `${quotes.length} quotes` : `${quotes.length} quote` }} found</i>
+                <i v-else>{{ sortedQuotes.length > 1 ? `${sortedQuotes.length} quotes` : `${sortedQuotes.length} quote` }} found</i>
             </div>
             <div class="quote-card" v-for="q in sortedQuotes" :key="q.quote_id" :value="q.quote_id">
                 <p>[ {{ q.quote_id }} ] : <b>{{ customerName(q.customer_id) }}</b></p>            
@@ -96,9 +94,6 @@ const sortedQuotes = computed(() => {
         
         <QuoteCard v-model:open="showQuoteCard" :customer="selectedCustomer" :quote="selectedQuote" @saved="loadQuotesByAssociateID" />
     </main>
-    
-    
-    
 </template>
 
 <style scoped>

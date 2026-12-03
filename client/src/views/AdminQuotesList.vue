@@ -1,7 +1,5 @@
 <script setup>
-// TODO : build admin quotes list page (edit/delete quotes)
-
-import { ref, computed, onMounted } from 'vue';
+import { ref, onMounted } from 'vue';
 import { getQuotes } from '@/apis/quotes';
 
 import AdminQuoteCard from '@/cards/AdminQuoteCard.vue';
