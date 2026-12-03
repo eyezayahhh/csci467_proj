@@ -8,7 +8,7 @@
 
 1. Run `setup.sh` from the project root (This will insert test data into the app, run without `--seed` for empty data):
 ```bash
-./csci467_project/setup/setup.sh --seed
+./csci467_project/setup.sh --seed
 ```
 > You will be prompted to enter your MySQL password. This is to create a separate user from your `root` user to keep the project pointed at the correct database and user.
 
