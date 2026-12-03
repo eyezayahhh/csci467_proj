@@ -47,8 +47,6 @@ router.post('/list_items', async (request, response) => {
     } catch (err) { internalDatabaseError(response, err) }
 })
 
-// TODO : update a list item
-
 // '/api/quotes/list_items/:id' (DELETE) -- delete a list item by ID
 router.delete('/list_items/:id', async (request, response) => {
     const item_id = request.params.id
@@ -121,8 +119,6 @@ router.post('/secret_notes', async (request, response) => {
     } catch (err) { internalDatabaseError(response, err) }
 })
 
-// TODO : update secret note by ID
-
 // '/api/quotes/secret_notes/:id' (DELETE) -- remove secret note by ID
 router.delete('/secret_notes/:id', async (request, response) => {
     const note_id = request.params.id
@@ -182,7 +178,7 @@ router.get('/associate/:id', async (request, response) => {
 router.post('/', async (request, response) => {
     try {
         const { associate_id, customer_id, contact_email, total_amount } = request.body;
-        console.log(associate_id, customer_id, contact_email, total_amount);
+        
         if (!associate_id || !customer_id || !contact_email || total_amount == null)
             return response.status(400).json({ error: 'New quote requires associate, customer, and contact email.' })
 
@@ -196,7 +192,66 @@ router.post('/', async (request, response) => {
     } catch (err) { internalDatabaseError(response, err) }
 })
 
-// TODO : update a quote
+// '/api/quotes/:id' (PUT) -- update a quote
+router.put('/:id', async (request, response) => {
+    try {
+        const { contact_email, total_amount, items, notes } = request.body;
+        
+        if ( !contact_email || total_amount == null ) // required fields not filled
+            return response.status(400).json({ error: 'Quote ID, contact email, and total amount are required to update quote.' })
+
+        const rows = await query('SELECT * FROM Quotes WHERE quote_id = ?', [request.params.id])
+        const quote = rows[0]
+
+        if (!quote) // quote not found
+            return response.status(404).json({ error: `Quote not found with ID ${request.params.id}`})
+
+        for (const item of items) {
+            if (!item.item_name || item.item_name.length > 255)
+                return response.status(400).json({ error: 'All items must have a name below 255 characters.' })
+
+            if (!item.item_cost || item.item_cost >= 999999999.99)
+                return response.status(400).json({ error: 'All items must have a value below 999,999,999.99.' })
+        }
+
+        for (const note of notes) {
+            if (!note.note || note.note.length > 1000)
+                return response.status(400).json({ error: 'All notes must be at least below 1000 characters.'})
+        }
+
+        const quote_id = request.params.id;
+
+        // update email
+        await run(
+            'UPDATE Quotes SET email = ?, total_amount = ? WHERE quote_id = ?',
+            [contact_email, total_amount, quote_id]
+        )
+
+        // update list items
+        await run('DELETE FROM QuoteItems WHERE quote_id = ?', [quote_id] ) 
+
+        for (const item of items) {
+            await run(
+                'INSERT INTO QuoteItems (quote_id, item_name, item_cost) VALUES (?, ?, ?)',
+                [quote_id, item.item_name, item.item_cost]
+            );
+        }
+        
+        // update secret notes
+        await run('DELETE FROM QuoteNotes WHERE quote_id = ?', [quote_id]) 
+        
+        for (const note of notes) {
+            await run(
+                'INSERT INTO QuoteNotes (quote_id, note) VALUES (?, ?)',
+                [quote_id, note.note]
+            );
+        }
+
+        response.status(204).end()
+
+    } catch (err) { internalDatabaseError(response, err) }
+})
+
 
 // 'api/quotes/:id' (DELETE) -- delete a quote
 router.delete('/:id', async (request, response) => {

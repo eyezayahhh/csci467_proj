@@ -9,6 +9,12 @@ function invalidCredentialsError(response) {
     return response.status(401).json({ error: 'Invalid username or password.' })
 }
 
+function regenerateSession(request) {
+    return new Promise((resolve, reject) => {
+        request.session.regenerate(err => (err ? reject(err) : resolve()))
+    })
+}
+
 // '/api/login' (GET) -- 
 router.post('/login', async (request, response) => {
     try {
@@ -28,7 +34,9 @@ router.post('/login', async (request, response) => {
         if (!access_granted) { return invalidCredentialsError(response) }
 
         console.log(`Logging in '${username}'...`);
-        const { associate_id, name, address, commission, password_hash } = rows[0]
+        const { associate_id, name } = rows[0]
+
+        await regenerateSession(request)                      
         request.session.user = { id: associate_id, name: name }
         response.json({ id: associate_id, name: username })
     } catch (err) {

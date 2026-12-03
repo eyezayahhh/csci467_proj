@@ -1,9 +1,11 @@
+CREATE DATABASE IF NOT EXISTS plant_quotes;
+
 USE plant_quotes;
 
-DROP TABLE IF EXISTS Associate;
-DROP TABLE IF EXISTS Quotes;
 DROP TABLE IF EXISTS QuoteItems;
 DROP TABLE IF EXISTS QuoteNotes;
+DROP TABLE IF EXISTS Quotes;
+DROP TABLE IF EXISTS Associate;
 
 CREATE TABLE Associate(
     associate_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -12,7 +14,7 @@ CREATE TABLE Associate(
     commission DECIMAL(14,2) NOT NULL DEFAULT 0.00, -- max = $999,999,999,999.99
     
     password_hash VARCHAR(255) NOT NULL
-);
+) AUTO_INCREMENT = 1;
 
 CREATE TABLE Quotes(
     quote_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -35,7 +37,7 @@ CREATE TABLE QuoteItems(
     item_cost DECIMAL(11,2) NOT NULL, -- max = $999,999,999.99
     
     FOREIGN KEY (quote_id) REFERENCES Quotes(quote_id) ON DELETE CASCADE
-);
+) AUTO_INCREMENT = 1;
 
 CREATE TABLE QuoteNotes(
     note_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -44,4 +46,4 @@ CREATE TABLE QuoteNotes(
     note VARCHAR(1000) NOT NULL,
 
     FOREIGN KEY (quote_id) REFERENCES Quotes(quote_id) ON DELETE CASCADE
-);
+) AUTO_INCREMENT = 1;

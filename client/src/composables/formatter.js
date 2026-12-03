@@ -1,6 +1,25 @@
-// 'formatter' changes format of strings to dollar amounts
+export const MAX_AMOUNT = 999999999.99
 
-// TODO : return a formatted string of dollar sign amount
-export function formatToDollar(amount) {
+function clamp(value, min, max) {
+    return Math.max(min, Math.min(value, max))
+}
 
+export function clampToMaxMoney(amount, max = MAX_AMOUNT) {
+    return clamp(amount, 0, max)
+}
+
+export function roundToCents(amount) {
+    return Math.round(amount * 100) / 100
+}          
+
+export function formatCurrency(amount) {
+    return Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(amount))
+}
+
+export function formatDate(dateString) {
+    return new Date(dateString).toLocaleDateString()
+}
+
+export function clampDiscount(value, isPercentage, subtotal) {
+    return isPercentage ? clamp(value, 0, 100) : clamp(value, 0, subtotal)
 }

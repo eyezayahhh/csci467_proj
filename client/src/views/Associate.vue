@@ -1,13 +1,12 @@
 <script setup>
 /* 
-    TODO : add list items (add/edit/remove)
-    TODO : add secret nots (add/edit/remove)
     TODO : send new quote to database with updated state (created or finalized)
 */
 
-import { ref, computed, onMounted } from 'vue'
-import { getUserName } from '../authenticator'
-import NewQuoteCard from '@/cards/NewQuoteCard.vue';
+import { ref, computed, onMounted } from 'vue';
+import QuoteCard from '@/cards/QuoteCard.vue';
+
+import { formatCurrency } from '@/composables/formatter';
 
 import { useCustomers } from '@/composables/customers';
 const { customers, loading_customers, customer_error, loadCustomers, customerName } = useCustomers()
@@ -19,15 +18,22 @@ onMounted(loadQuotesByAssociateID)
 
 // select customer
 const customerSelectID = ref('')
-const showNewQuoteOverlay = ref(false)
+const showQuoteCard = ref(false)
 const selectedCustomer = computed(() =>
     customers.value.find(c => c.id === customerSelectID.value)
 )
 
+const selectedQuote = ref(null);
+
 function openNewQuoteOverlay() {
-    if (customerSelectID.value == '') return false
-    console.log(`${getUserName()} selected ${selectedCustomer?.name} (${customerSelectID.value})`)
-    showNewQuoteOverlay.value = true;
+    // ...existing customer check
+    selectedQuote.value = null      // create mode
+    showQuoteCard.value = true
+}
+
+function openEditQuoteOverlay(quote) {
+    selectedQuote.value = quote     // edit mode
+    showQuoteCard.value = true
 }
 
 // sorted list of quoted by creation datetime
@@ -38,10 +44,6 @@ const sortedQuotes = computed(() => {
     });
     return sortedQuotes
 })
-
-
-
-
 </script>
 
 <template>
@@ -85,14 +87,14 @@ const sortedQuotes = computed(() => {
             <div class="quote-card" v-for="q in sortedQuotes" :key="q.quote_id" :value="q.quote_id">
                 <p>[ {{ q.quote_id }} ] : <b>{{ customerName(q.customer_id) }}</b></p>            
                 <div class="right-align">
-                    <p>{{ q.total_amount }}</p>
-                    <button type="button">Edit Quote</button>
+                    <p>{{ formatCurrency(q.total_amount) }}</p>
+                    <button type="button" @click="openEditQuoteOverlay(q)">Edit Quote</button>
                 </div>
             </div>
         </div>
         <br>
         
-        <NewQuoteCard v-model:open="showNewQuoteOverlay" :customers="customers" :customer="selectedCustomer" @saved="loadQuotesByAssociateID" />
+        <QuoteCard v-model:open="showQuoteCard" :customer="selectedCustomer" :quote="selectedQuote" @saved="loadQuotesByAssociateID" />
     </main>
     
     

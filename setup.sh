@@ -11,7 +11,7 @@ for argument in "$@"; do
     case "$argument" in
         --seed)  SEED=true ;;
         --reset) RESET=true ;;
-        *) echo "Unknown option: $argument"; echo "Usage: ./setup.sh [--seed] [--reset]"; echo "    [--seed] | Inputs test seed data"; echo "   [--reset] | Resets"; exit 1 ;;
+        *) echo "Unknown option: $argument"; echo "Usage: ./setup.sh [--seed] [--reset]"; echo "    [--seed] | Inputs test seed data"; echo "   [--reset] | Resets data"; exit 1 ;;
     esac
 done
 
@@ -82,15 +82,15 @@ setup_database() {
     # create the database and app user (needs root); skip if app can already log in
     if ! app_mysql "$DB_NAME" -e "SELECT 1" >/dev/null 2>&1; then
         echo "Creating database and app user..."
-        run_root_sql ./sql/setup.sql
+        run_root_sql ./database/setup.sql
     fi
 
     echo "Loading schema..."
-    app_mysql "$DB_NAME" < ./sql/schema.sql
+    app_mysql "$DB_NAME" < ./database/schema.sql
 
     if $SEED; then
         echo "Loading testing data..."
-        app_mysql "$DB_NAME" < ./sql/seed.sql
+        app_mysql "$DB_NAME" < ./database/seed.sql
     fi
 }
 

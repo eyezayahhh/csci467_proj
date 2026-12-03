@@ -51,8 +51,8 @@ router.delete('/:id', async (request, response) => {
 })
 
 
-// TODO : '/api/associates/:id' (GET) -- get associate with specified ID
-router.get('/', async (request, response) => {
+// '/api/associates/:id' (GET) -- get associate with specified ID
+router.get('/:id', async (request, response) => {
     try {
         const rows = await query('SELECT associate_id, name, address, commission FROM Associate WHERE associate_id = ?', [request.params.id]);
         response.json(rows);

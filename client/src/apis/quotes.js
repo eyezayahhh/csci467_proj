@@ -1,4 +1,4 @@
-import { request, post } from "./api";
+import { request, post, del, put } from "./api";
 
 // TODO : !!! ORDERS ARE JUST QUOTES WITH A DIFFERENT STATE THAT RESTRICTS EDITABILITY !!!
 
@@ -24,13 +24,15 @@ export function addQuote(quote) {
   return post('/api/quotes', quote)
 }
 
-// TODO : delete quote
-export function deleteQuote(id) {
-    // front-end makes delete quote call; back-end deletes list items and notes with it
+// delete quote
+export function deleteQuote(quote_id) {
+  return del(`/api/quotes/${quote_id}`)
 }
 
-// TODO : update quote data
-export function updateQuote(quote_id, update_data) {}
+// update quote data
+export function updateQuote(quote_id, update_data) {
+  return put(`/api/quotes/${quote_id}`, update_data)
+}
 
 // ===== LIST ITEMS ===== //
 
@@ -53,30 +55,34 @@ export function addListItem(listItem) {
   return post('/api/quotes/list_items', listItem)
 }
 
-// TODO : remove quote list item front-end api call 
-export function removeListItem(quote_id, list_item_id) {}
-
-// TODO : update list item front-end api call
-export function updateListItem(quote_id, list_item_id, update_data) {}
+// list item front-end api call 
+export function removeListItem(list_item_id) {
+  return del(`/api/quotes/list_items/${list_item_id}`)
+}
 
 // ===== SECRET NOTES ===== //
 
-// TODO : get all secret notes
-export function getSecretNotes() {} 
+// get all secret notes
+export function getSecretNotes() {
+  return request(`/api/quotes/secret_notes`)
+} 
 
-// TODO : get secret note from ID
-export function getSecretNoteByID(secret_note_id) {}
+// get secret note from ID
+export function getSecretNoteByID(secret_note_id) {
+  return request(`/api/quotes/secret_notes/${secret_note_id}`)
+}
 
-// TODO : get secret notes list for quote by ID
-export function getSecretNotesByQuoteID(quote_id) {}
+// get secret notes list for quote by ID
+export function getSecretNotesByQuoteID(quote_id) {
+  return request(`/api/quotes/${quote_id}/secret_notes`)
+}
 
 // add secret note to specified quote front-end api call 
 export function addSecretNote(secret_note) {
   return post('/api/quotes/secret_notes', secret_note)
 }
 
-// TODO : remove secret note by ID
-export function removeSecretNote(secret_note_id) {}
-
-// TODO : update secret note by ID
-export function updateSecretNote(secret_note_id, update_data) {}
+// remove secret note by ID
+export function removeSecretNote(secret_note_id) {
+  return del(`/api/quotes/secret_notes/${secret_note_id}`)
+}

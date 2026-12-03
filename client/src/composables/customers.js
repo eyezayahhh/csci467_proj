@@ -5,7 +5,7 @@ const customers = ref([])
 const loading_customers = ref(false)
 const customer_error = ref('')
 
-const customerByID = computed(() => new Map(customers.value.map(c => [c.id, c])))
+export const customerByID = computed(() => new Map(customers.value.map(c => [c.id, c])))
 
 
 export async function loadCustomers() {
@@ -26,5 +26,5 @@ export function customerName(id) {
 } 
 
 export function useCustomers() {
-  return { customers, loading_customers, customer_error, loadCustomers, customerName}
+  return { customers, loading_customers, customer_error, loadCustomers, customerByID, customerName}
 }

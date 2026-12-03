@@ -1,4 +1,7 @@
-require('dotenv').config();
+const path = require('path')
+const result = require('dotenv').config({ path: path.join(__dirname, '..', '.env') })
+console.log('dotenv error:', result.error, '| secret loaded:', !!process.env.SESSION_SECRET)
+
 const express = require('express');
 const session = require('express-session');
 const cors = require('cors');
@@ -39,6 +42,7 @@ app.use('/api', (request, response) => {
 app.use(function(err, req, res, next) {
   res.status(500);
   res.send("Oops, something went wrong.")
+  console.log(err)
 });
 
 // listen at given port or port 3000

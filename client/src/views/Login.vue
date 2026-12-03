@@ -14,8 +14,6 @@ async function handleLogin() {
     loading.value = true
     error.value = ''
 
-    console.log(`name: ${name.value}; Password ${password.value}`)
-
     try {
         await login(name.value, password.value) // 'authenticator' module updates 'user' to this validated user if no exception occured
         

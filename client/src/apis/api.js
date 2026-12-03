@@ -21,6 +21,14 @@ export async function post(url, content) {
     });
 }
 
+export async function put(url, content) {
+    return request(url, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(content),
+    })
+}
+
 export async function del(url) {
     return request(url, { method: 'DELETE' })
 }
