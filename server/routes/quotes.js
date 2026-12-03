@@ -4,9 +4,6 @@ const router = express.Router()
 const { query, run } = require('../database')
 const { internalDatabaseError } = require("../middleware/routes")
 
-
-
-
 // ===== LIST ITEMS ===== //
 
 // '/api/quotes/list_items' (GET) -- get all list items
@@ -52,7 +49,33 @@ router.post('/list_items', async (request, response) => {
 
 // TODO : update a list item
 
-// TODO : '/api/quotes/list_items/:id' (DELETE) -- delete a list item
+// '/api/quotes/list_items/:id' (DELETE) -- delete a list item by ID
+router.delete('/list_items/:id', async (request, response) => {
+    const item_id = request.params.id
+
+    try {
+        const result = await run( 'DELETE FROM QuoteItems WHERE item_id = ?', [item_id])
+    
+        if (result.affectedRows == 0)
+            return response.status(404).json({ error: 'Quote item not found.' })
+    
+        response.status(204).end()
+    } catch (err) { internalDatabaseError(response, err) }
+})
+
+// '/api/quotes/:id/list_items' (DELETE) -- delete all list item from a quote by ID
+router.delete('/:id/list_items', async (request, response) => {
+    const quote_id = request.params.id
+
+    try {
+        const result = await run( 'DELETE FROM QuoteItems WHERE quote_id = ?', [quote_id])
+    
+        if (result.affectedRows == 0)
+            return response.status(404).json({ error: 'Quote item not found.' })
+    
+        response.status(204).end()
+    } catch (err) { internalDatabaseError(response, err) }
+})
 
 
 // ===== SECRET NOTES ===== //
@@ -65,17 +88,23 @@ router.get('/secret_notes', async (_, response) => {
     } catch(err) { internalDatabaseError(response, err) }
 })
 
-// '/api/quotes/secret_notes/:id' (GET) -- get secret note from ID
+// '/api/quotes/secret_notes/:id' (GET) -- get secret note by ID
 router.get('/secret_notes/:id', async (request, response) => {
     try {
-        const rows = await query('SELECT * FROM QuoteNotes WHERE note_id', [request.params.id]);
+        const rows = await query('SELECT * FROM QuoteNotes WHERE note_id = ?', [request.params.id]);
         response.json(rows);
     } catch(err) { internalDatabaseError(response, err) }
 })
 
+// '/api/quotes/:id/secret_notes' (GET) -- get list of secret notes for quote by ID
+router.get('/:id/secret_notes', async (request, response) => {
+    try {
+        const rows = await query('SELECT * FROM QuoteNotes WHERE quote_id = ?', [request.params.id]);
+        response.json(rows);
+    } catch(err) { internalDatabaseError(response, err) }
+})
 
-
-// '/api/quotes/secret_notes' (POST) -- add secret note to specified quote front-end api call 
+// '/api/quotes/secret_notes' (POST) -- add secret note
 router.post('/secret_notes', async (request, response) => {
     try {
         const { quote_id, note } = request.body;
@@ -92,10 +121,37 @@ router.post('/secret_notes', async (request, response) => {
     } catch (err) { internalDatabaseError(response, err) }
 })
 
-// TODO : get secret notes list for quote by ID
-// TODO : remove secret note by ID
 // TODO : update secret note by ID
 
+// '/api/quotes/secret_notes/:id' (DELETE) -- remove secret note by ID
+router.delete('/secret_notes/:id', async (request, response) => {
+    const note_id = request.params.id
+
+    try {
+        const result = await run( 'DELETE FROM QuoteNotes WHERE note_id = ?', [note_id])
+    
+        if (result.affectedRows == 0)
+            return response.status(404).json({ error: 'Quote note not found.' })
+    
+        response.status(204).end()
+    } catch (err) { internalDatabaseError(response, err) }
+})
+
+// '/api/quotes/:id/secret_notes' (DELETE) -- remove all secret notes from a quote by ID
+router.delete('/:id/secret_notes', async (request, response) => {
+    const quote_id = request.params.id
+
+    try {
+        const result = await run( 'DELETE FROM QuoteNotes WHERE quote_id = ?', [quote_id])
+    
+        if (result.affectedRows == 0)
+            return response.status(404).json({ error: 'Quote not found.' })
+    
+        response.status(204).end()
+    } catch (err) { internalDatabaseError(response, err) }
+})
+
+// ===== QUOTES ===== //
 
 // '/api/quotes' (GET) -- list all quotes
 router.get('/', async (_, response) => {
@@ -114,7 +170,7 @@ router.get('/:id', async (request, response) => {
     } catch (err) { internalDatabaseError(response, err) }
 })
 
-// '/api/associates/:id' (GET) -- get list of quotes by associate ID
+// '/api/quotes/associates/:id' (GET) -- get list of quotes by associate ID
 router.get('/associate/:id', async (request, response) => {
     try {
         const rows = await query('SELECT * FROM Quotes WHERE associate_id = ?', [request.params.id]);
@@ -142,6 +198,36 @@ router.post('/', async (request, response) => {
 
 // TODO : update a quote
 
-// TODO : 'api/quotes' (DELETE) -- delete a quote
+// 'api/quotes/:id' (DELETE) -- delete a quote
+router.delete('/:id', async (request, response) => {
+    const quote_id = request.params.id
+
+    try {
+        const result = await run( 'DELETE FROM Quotes WHERE quote_id = ?', [quote_id])
+    
+        if (result.affectedRows == 0)
+            return response.status(404).json({ error: 'Quote not found.' })
+    
+        response.status(204).end()
+    } catch (err) {internalDatabaseError(response, err) }
+})
+
+// 'api/quotes/associate/:id' (DELETE) -- delete all quotes linked to an associate
+router.delete('/associate/:id', async (request, response) => {
+    try {
+        const result = await run( 'DELETE FROM Quotes WHERE associate_id = ?', [request.params.id])
+    
+        if (result.affectedRows == 0)
+            return response.status(404).json({ error: 'Associate not found.' })
+    
+        response.status(204).end()
+    } catch (err) {
+        // associate has linked quotes; delete them
+        if (err.code === 'ER_ROW_IS_REFERENCED_2' || err.errno === 1451) {
+            await fetch(`/api/quotes/${quote_id}`, { method: 'DELETE' })
+            
+        } else { internalDatabaseError(response, err) }
+    }
+})
 
 module.exports = router

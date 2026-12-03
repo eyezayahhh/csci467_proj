@@ -6,6 +6,9 @@ export async function request(url, options) {
         const body = await res.json().catch(() => ({}));
         throw new Error(body.error || `Request failed (${res.status})`);
     }
+
+    // skip if no body to parse
+    if (res.status === 204) return null;
     
     return res.json();
 }
@@ -19,5 +22,5 @@ export async function post(url, content) {
 }
 
 export async function del(url) {
-    return request(url, { method: 'DELETE', })
+    return request(url, { method: 'DELETE' })
 }

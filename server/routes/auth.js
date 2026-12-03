@@ -1,9 +1,9 @@
 const express = require('express')
 const router = express.Router()
 
-const bcrypt = require('bcrypt')
+const { verifyPassword } = require('../passwords')
 
-const { query, run } = require('../database')
+const { query } = require('../database')
 
 function invalidCredentialsError(response) {
     return response.status(401).json({ error: 'Invalid username or password.' })
@@ -24,7 +24,7 @@ router.post('/login', async (request, response) => {
 
         if (rows.length == 0) { return invalidCredentialsError(response) }
 
-        const access_granted = await bcrypt.compare(password, rows[0].password_hash)
+        const access_granted = await verifyPassword(password, rows[0].password_hash)
         if (!access_granted) { return invalidCredentialsError(response) }
 
         console.log(`Logging in '${username}'...`);

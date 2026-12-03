@@ -1,6 +1,7 @@
 .error-text {
       color: red;
-      font-weight: bold;
+      font-weight: 600;
+      font-style: italic;
 }
 
 .header {
@@ -45,8 +46,6 @@ b {
       font-style: normal;
 }
 
-
-
 input {
       font-family: "Estedad", sans-serif;
       font-optical-sizing: auto;
@@ -89,12 +88,6 @@ button:hover {
       color: #fafafa;
       border: 1px solid #179246;
       background-color: #2fc769;
-      border-radius: 4px;
-      min-width: 6rem;
-      font-family: "Estedad", sans-serif;
-      font-optical-sizing: auto;
-      font-weight: 600;
-      font-style: normal;
 }
 
 .primary-button:hover {
@@ -102,23 +95,24 @@ button:hover {
       border: 1px solid #0b642d;
       background-color: #179246;
       border-radius: 4px;
-      min-width: 6rem;
-      font-family: "Estedad", sans-serif;
-      font-optical-sizing: auto;
-      font-weight: 600;
-      font-style: normal;
 }
 
 .primary-button:disabled {
       color: #d9e0db;
       border: 1px solid #179246;
       background-color: #5fc789;
-      border-radius: 4px;
-      min-width: 6rem;
-      font-family: "Estedad", sans-serif;
-      font-optical-sizing: auto;
-      font-weight: 600;
-      font-style: normal;
+}
+
+.destructive-button {
+      color: #fafafa;
+      border: 1px solid #921717;
+      background-color: #c72f2f;
+}
+
+.destructive-button:hover {
+      color: #fafafa;
+      border: 1px solid #640b0b;
+      background-color: #921717;
 }
 
 .hollow-button {

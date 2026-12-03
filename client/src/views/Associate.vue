@@ -15,7 +15,7 @@ onMounted(loadCustomers)
 
 import { useQuotes } from '@/composables/quotes';
 const { quotes, loading_quotes, quotes_error, loadQuotes, loadQuotesByAssociateID } = useQuotes()
-onMounted(loadQuotes)
+onMounted(loadQuotesByAssociateID)
 
 // select customer
 const customerSelectID = ref('')

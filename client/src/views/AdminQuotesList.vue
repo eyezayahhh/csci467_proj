@@ -1,10 +1,17 @@
 <script setup>
-// TODO : build admin page (list associates, add/edit/remove associates)
+// TODO : build admin quotes list page (edit/delete quotes)
+
 import { ref, computed, onMounted } from 'vue';
 import { getQuotes } from '@/apis/quotes';
-import { useCustomers } from '@/composables/customers';
 
+import { useCustomers } from '@/composables/customers';
 const { customers, loadCustomers, customerName } = useCustomers()
+onMounted(loadCustomers)
+
+import { useAssociates } from '@/composables/associates';
+const { associates, loadAssociates } = useAssociates()
+onMounted(loadAssociates)
+
 
 const quotes = ref([]);
 const loadingQuotes = ref(false);
@@ -24,7 +31,7 @@ async function loadQuotes() {
 }
 
 onMounted(loadQuotes)
-onMounted(loadCustomers)
+
 </script>
 
 <template>

@@ -1,54 +1,65 @@
 <script setup>
 // TODO : build admin page (list associates, add/edit/remove associates)
-import { ref, computed, onMounted } from 'vue';
-import { getAssociates } from '@/apis/associates';
+import { ref, onMounted } from 'vue';
+import { addAssociate, removeAssociate } from '@/apis/associates';
 
-const error = ref('');
+import { useAssociates } from '@/composables/associates';
+const { associates, loading_associates, associates_error, loadAssociates } = useAssociates()
+onMounted(loadAssociates)
 
-const associates = ref([]);
-const loadingAssociates = ref(false);
-
-async function loadAssociates() {
-    loadingAssociates.value = true;
-
-    try {
-        associates.value = await getAssociates();
-        error.value = ''
-    } catch (err) {
-        error.value = err.message; 
-    } finally {
-        loadingAssociates.value = false;
-    }
-}
 
 // add new associate
 const newAssociateName = ref('');
 const newAssociatePassword = ref('');
 const passwordConfirm = ref('');
 
-async function addAssociate() {
-    if (!newAssociateName.value || !newAssociatePassword.value || !passwordConfirm.value) {
+const creatingAssociate = ref(false);
 
+async function createAssociate() {
+    // empty fields
+    if (!newAssociateName.value || !newAssociatePassword.value || !passwordConfirm.value) {
+        associates_error.value = 'A required field is empty.'
+        return;
     }
 
-    
+    // password mismatch
+    if (newAssociatePassword.value !== passwordConfirm.value) {
+        associates_error.value = 'Passwords do not match.'
+        return;
+    }
+
     try {
+        await addAssociate({
+            name: newAssociateName.value,
+            password: newAssociatePassword.value,
+        })
 
-    } catch (err) { error.value = err.message; }
+        // reset input
+        newAssociateName.value = ''
+        newAssociatePassword.value = ''
+        passwordConfirm.value = ''
 
+        loadAssociates()
+    } catch (err) { associates_error.value = err.message; }
+}
+
+const showDeleteAssociateAlert = ref(false);
+
+async function deleteAssociate(associate_id) {
+    showDeleteAssociateAlert.value = true
+
+    await removeAssociate(associate_id)
     loadAssociates()
 }
 
-onMounted(loadAssociates)
 </script>
 
 <template>
     <!-- HEADER -->
     <div class="header">
         <h3>Our Sales Associates:</h3>
-        <i v-if="loadingAssociates">Loading Associates...</i>
-        <i v-if="associates.length==0">No associates found.</i>
-        <i v-else>{{ associates.length }} associates found</i>
+        <i v-if="loading_associates">Loading Associates...</i>
+        <i v-else>{{ associates.length > 1 ? `${associates.length} associates` : `${associates.length} associate` }} found</i>
     </div>
 
     <!-- ASSOCIATE CARD -->
@@ -56,7 +67,8 @@ onMounted(loadAssociates)
         <p>[ {{ a.associate_id }} ] : <b>{{ a.name }}</b></p>            
         <div class="right-align">
             <p>{{ a.commission }}</p>
-            <button type="button">Edit Associate</button>
+            <button type="button">Edit</button>
+            <button class="destructive-button" type="button" @click="deleteAssociate(a.associate_id)">Remove</button>
         </div>
     </div>
 
@@ -65,18 +77,19 @@ onMounted(loadAssociates)
     <div class="header">
         <h3>Add a new Associate:</h3>
     </div>
-    <form class="create-associate" @submit.reject="addAssociate">
+    <div class="create-associate">
         <div class="associate-info">
             <label for="associate-name">Name: </label>
             <input type="text" name="associate-name" v-model="newAssociateName" placeholder="Enter associate name"><br>
             <label for="associate-password">Password: </label>
             <input type="password" name="associate-password" v-model="newAssociatePassword" placeholder="Enter associate password"><br>
             <label for="confirm-password">Confirm Password: </label>
-            <input type="password" name="confirm-password" v-model="passwordConfirm" placeholder="Confirm password"><br>
+            <input type="password" name="confirm-password" v-model="passwordConfirm" placeholder="Confirm password">
         </div>
-        
-        <button type="submit" class="primary-button" style="width:50%">Add Associate</button>
-    </form>
+        <br v-if="!associates_error">
+        <p v-if="associates_error" class="error-text" style="text-align: left;"> ERROR: {{ associates_error }}</p>
+        <button type="button" class="primary-button" @click="createAssociate" :disabled="creatingAssociate" style="width:50%">Add Associate</button>
+    </div>
 </template>
 
 <style scoped>
@@ -96,7 +109,7 @@ onMounted(loadAssociates)
     margin-left: auto;
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 0.5rem;
 }
 
 .associate-card p {
@@ -111,7 +124,7 @@ onMounted(loadAssociates)
     flex-direction: column;
 }
 
-.associate-info {
+.associate-info, .create-associate .error-text {
     width: 50%;
     background-color: #eee;
     display: flex;

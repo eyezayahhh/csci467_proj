@@ -72,22 +72,19 @@ async function createNewQuote() {
 
     creatingQuote.value = true;
     
-    // setup quote itself
-    const quote = {
-        associate_id: getUserID(),
-        customer_id: props.customer.id,
-        contact_email: quoteContactEmail.value.trim(),
-        total_amount: newQuoteTotal.value
-    };
-
     try {
-        let newQuote = await addQuote(quote);
+        const quote = await addQuote({
+            associate_id: getUserID(),
+            customer_id: props.customer.id,
+            contact_email: quoteContactEmail.value.trim(),
+            total_amount: newQuoteTotal.value
+        });
 
         // setup list items
         const listItems = newListItems.value.map(i => ({
             item_name: i.itemName,
             item_cost: i.value,
-            quote_id: newQuote.id,
+            quote_id: quote.id,
         }))
 
         // add list items
@@ -95,10 +92,11 @@ async function createNewQuote() {
 
         // setup secret notes
         const secretNotes = newSecretNotes.value.map(i => ({
-            quote_id: newQuote.id,
+            quote_id: quote.id,
             note: i.note,
         }))
 
+        // add secret notes
         for (const note of secretNotes) { await addSecretNote(note) }
 
         emit('saved')
