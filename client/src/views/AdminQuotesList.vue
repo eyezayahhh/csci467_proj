@@ -4,14 +4,14 @@
 import { ref, computed, onMounted } from 'vue';
 import { getQuotes } from '@/apis/quotes';
 
+import AdminQuoteCard from '@/cards/AdminQuoteCard.vue';
+
+
 import { useCustomers } from '@/composables/customers';
 const { customers, loadCustomers, customerName } = useCustomers()
 onMounted(loadCustomers)
 
-import { useAssociates } from '@/composables/associates';
-const { associates, loadAssociates } = useAssociates()
-onMounted(loadAssociates)
-
+import { formatCurrency } from '@/composables/formatter';
 
 const quotes = ref([]);
 const loadingQuotes = ref(false);
@@ -30,6 +30,14 @@ async function loadQuotes() {
     }
 }
 
+const showQuoteCard = ref(false);
+const selectedQuote = ref(null);
+
+function openAssociateCard(quote) {
+    selectedQuote.value = quote
+    showQuoteCard.value = true
+}
+
 onMounted(loadQuotes)
 
 </script>
@@ -43,17 +51,16 @@ onMounted(loadQuotes)
     </div>
 
     <div class="quote-card" v-for="q in quotes" :key="q.id" :value="q.id">
-        <p>[ {{ q.quote_id }} ] : <b>{{ q.customer_id }}</b></p>            
-    </div>
-
-    <!-- ASSOCIATE CARD -->
-    <div class="associate-card" v-for="a in associates" :key="a.id" :value="a.id">
-        <p>[ {{ a.associate_id }} ] : <b>{{ a.name }}</b></p>            
+        <p>[ {{ q.quote_id }} ] : <b>{{ customerName(q.customer_id) }}</b></p>
         <div class="right-align">
-            <p>{{ a.commission }}</p>
-            <button type="button">Edit Associate</button>
+            <p>{{ formatCurrency(q.total_amount) }}</p>
+            |
+            <b>{{ q.status.toUpperCase() }}</b>
+            <button @click="openAssociateCard(q)">View</button>
         </div>
     </div>
+
+    <AdminQuoteCard v-model:open="showQuoteCard" :quote="selectedQuote" />
 </template>
 
 <style scoped>
