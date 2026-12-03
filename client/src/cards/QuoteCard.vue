@@ -60,7 +60,12 @@ const discount = ref(0);
 const isPercentageDiscount = ref(true);
 
 const appliedDiscount = ref(0);
-const appliedIsPercentage = ref(true)
+const appliedIsPercentage = ref(true);
+
+watch(isPercentageDiscount, () => {
+    discount.value = clampDiscount(discount.value, isPercentageDiscount.value, subtotal.value);
+    if (!discount.value) discount.value = 0
+});
 
 const total = computed(() => {
     const sub = subtotal.value
@@ -286,11 +291,11 @@ async function createNewQuote() {
                     <input type="number" name="discount-input" @blur="discount = clampDiscount(discount, isPercentageDiscount, subtotal)" v-model.number="discount" min="0" step="0.01"><br>
                     <div style="display: flex; gap: 1rem; ">
                         <div>
-                            <input type="radio" id="percentage-discount" v-model="isPercentageDiscount" value="true">
+                            <input type="radio" id="percentage-discount" v-model="isPercentageDiscount" :value="true">
                             <label for="percentage-discount">Percentage</label>
                         </div>
                         <div>
-                            <input type="radio" id="amount-discount" v-model="isPercentageDiscount" value="false">
+                            <input type="radio" id="amount-discount" v-model="isPercentageDiscount" :value="false">
                             <label for="amount-discount">Amount</label><br>
                         </div>
                     </div>

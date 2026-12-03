@@ -21,5 +21,9 @@ export function formatDate(dateString) {
 }
 
 export function clampDiscount(value, isPercentage, subtotal) {
-    return isPercentage ? clamp(value, 0, 100) : clamp(value, 0, subtotal)
+    if (isPercentage) {
+        return clamp(value, 0, 100)
+    } else {
+        return clamp(value, 0, subtotal)
+    }
 }
