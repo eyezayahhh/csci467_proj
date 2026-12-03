@@ -6,9 +6,9 @@
 
 `setup.sh` is a small script used to setup the project application and test data. The script will create a database user for your local device to access and use the project database directly.
 
-1. Run `setup.sh` from the project root:
+1. Run `setup.sh` from the project root (This will insert test data into the app, run without `--seed` for empty data):
 ```bash
-./csci467_project/setup.sh --seed
+./csci467_project/setup/setup.sh --seed
 ```
 > You will be prompted to enter your MySQL password. This is to create a separate user from your `root` user to keep the project pointed at the correct database and user.
 
@@ -49,11 +49,11 @@ The project's data can be emptied and seeded again to be reset at any time.
 
 To empty the project's data: 
 ```
-./setup.sh --reset
+./csci467_project/setup/setup.sh --reset
 ```
 
 To seed the project with testing data:
 ```
-./setup.sh --seed
+../csci467_project/setup/setup.sh --seed
 ```
 ---
