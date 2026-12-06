@@ -52,6 +52,8 @@ async function removeSecretNote(tempId) {
 }
 
 const subtotal = computed(() => {
+    if (props.quote?.total_amount) return props.quote?.total_amount;
+
     if (listItems.value.length == 0) return 0;
     return listItems.value.reduce((sum, item) => sum + Number(item.value), 0)
 })
@@ -199,20 +201,28 @@ async function submitQuote() {
         const payload = buildQuotePayload()   // capture before anything resets the form
         let quoteId
 
-        if (isEditing.value) {
+
+        if (isEditing.value) { // is editing a quote, update it
             quoteId = props.quote.quote_id
+
+            const updated = await updateQuote(quoteId, {
+                contact_email: payload.contact_email,
+                total_amount: payload.total_amount,
+                items: payload.items,
+                notes: payload.notes,
+                status: nextState,
+            })
+
         } else {
-            // create the quote row first, then let the PUT fill in items, notes, and status
             const created = await addQuote({
                 associate_id: getUserID(),
                 customer_id: props.customer.id,
                 contact_email: payload.contact_email,
                 total_amount: payload.total_amount,
+                status: nextState
             })
             quoteId = created.id
         }
-
-        await updateQuote(quoteId, { ...payload, status: nextState })
 
         emit('saved')
         closeOverlay()
@@ -223,7 +233,8 @@ async function submitQuote() {
     }
 }
 
-async function createNewQuote() {
+async function createNewQuote(status = 'created') {
+    applyDiscount();
     error.value = validateForm();
     if (error.value) return;
 
@@ -234,7 +245,8 @@ async function createNewQuote() {
             associate_id: getUserID(),
             customer_id: props.customer.id,
             contact_email: contactEmail.value.trim(),
-            total_amount: roundToCents(total.value)
+            total_amount: roundToCents(total.value),
+            status: status
         });
 
         // setup list items
@@ -286,7 +298,7 @@ async function createNewQuote() {
 
         <form @submit.prevent="">
             <label for="contact-email"><b>Email: </b></label><br>
-            <input type="email" :disabled="quote?.status !== 'created'" name="contact-email" v-model="contactEmail" placeholder="Enter contact email" required style="width: 50%"><br><br>
+            <input type="email" :disabled="quote?.status !== 'created' && (quote !== null)" name="contact-email" v-model="contactEmail" placeholder="Enter contact email" required style="width: 50%"><br><br>
             
 
             <!-- LIST ITEMS -->
@@ -348,7 +360,7 @@ async function createNewQuote() {
                         </div>
                     </div>
                     
-                    <br><button type="button" @click="applyDiscount" style="width=100%">Apply</button>
+                    <br><button type="button" @click="applyDiscount" style="width:100%">Apply</button>
 
                     <p>
                         <b>SUBTOTAL: </b> {{ formatCurrency(subtotal) }}<br>
@@ -370,7 +382,7 @@ async function createNewQuote() {
 
             <div class="submit-container">
                 <p><b>Finalize quote and submit to headquarters:</b><br>Associate cannot make changes after submitting</p>
-                <button id="submit-quote-button" class="primary-button" type="button" @click="saveQuote(); submitQuote()">
+                <button id="submit-quote-button" class="primary-button" type="button" @click="submitQuote()">
                     {{ quote?.status === 'submitted' ? "Sanction Quote" : quote?.status==='sanctioned' ? "Process PO" :"Submit New Quote" }}
                 </button>
             </div>

@@ -177,15 +177,25 @@ router.get('/associate/:id', async (request, response) => {
 // '/api/quotes' (POST) -- create a quote
 router.post('/', async (request, response) => {
     try {
-        const { associate_id, customer_id, contact_email, total_amount } = request.body;
+        const { associate_id, customer_id, contact_email, total_amount, status } = request.body;
+        console.log(associate_id, customer_id, contact_email, total_amount, status)
         
         if (!associate_id || !customer_id || !contact_email || total_amount == null)
             return response.status(400).json({ error: 'New quote requires associate, customer, and contact email.' })
 
-        const result = await run(
-            'INSERT INTO Quotes (associate_id, customer_id, email, total_amount) VALUES (?, ?, ?, ?)',
-            [ associate_id, customer_id, contact_email, total_amount ]
-        );
+        let result;
+        if (status === undefined) {
+            result = await run(
+                'INSERT INTO Quotes (associate_id, customer_id, email, total_amount) VALUES (?, ?, ?, ?)',
+                [ associate_id, customer_id, contact_email, total_amount ]
+            );
+        } else {
+            result = await run (
+                'INSERT INTO Quotes (associate_id, customer_id, email, total_amount, status) VALUES (?, ?, ?, ?, ?)',
+                [ associate_id, customer_id, contact_email, total_amount, status ]
+            ) 
+        }
+
 
         response.status(201).json({ id: result.insertId });
 

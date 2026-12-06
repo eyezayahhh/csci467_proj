@@ -33,7 +33,7 @@ router.post('/login', async (request, response) => {
         const access_granted = await verifyPassword(password, rows[0].password_hash)
         if (!access_granted) { return invalidCredentialsError(response) }
 
-        console.log(`Logging in '${username}'...`);
+        console.log(`LOGGING IN '${username}'...`);
         const { associate_id, name } = rows[0]
 
         await regenerateSession(request)                      
@@ -50,7 +50,7 @@ router.get('/me', async (request, response) => {
     if (request.session.user == null) {
         response.status(401).json({error: 'Not logged in.'})
     } else {
-        console.log(`Restoring session for ${request.session.user.name}...`)
+        console.log(`RESTORING SESSION FOR USER '${request.session.user.name}'...`)
         response.json(request.session.user)
     }
 })
