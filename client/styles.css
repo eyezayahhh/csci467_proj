@@ -46,7 +46,7 @@ b {
       font-style: normal;
 }
 
-input {
+input, select {
       font-family: "Estedad", sans-serif;
       font-optical-sizing: auto;
       font-weight: 450;

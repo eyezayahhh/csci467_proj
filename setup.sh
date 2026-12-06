@@ -75,7 +75,13 @@ setup_database() {
         read -r -p "This will DELETE all data in '$DB_NAME'. Continue? [y/N] " answer
         [[ "$answer" =~ ^[Yy]$ ]] || { echo "Cancelled."; exit 0; }
     elif schema_exists; then
-        echo "Database already set up, skipping."
+        echo "Database already set up."
+        echo "Seed data and other data may be overwritten if already in database."
+        read -r -p "Is this okay? [y/N] " answer
+        [[ "$answer" =~ ^[Yy]$ ]] || { echo "Exiting program."; exit 0; }
+
+        app_mysql "$DB_NAME" < ./database/seed.sql
+
         return
     fi
 
