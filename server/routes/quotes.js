@@ -304,4 +304,61 @@ router.delete('/associate/:id', async (request, response) => {
     }
 })
 
+async function processOrder({ order, associate, custid, amount }) {
+    const response = await fetch('http://blitz.cs.niu.edu/PurchaseOrder/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+        },
+        body: JSON.stringify({
+            order: String(order),
+            associate: String(associate),
+            custid: String(custid),
+            amount: String(amount),
+        }),
+    });
+
+    return await response.json();
+}
+
+
+router.post('/:id/process-order', async (request, response) => {
+    try {
+        const rows = await query(
+            'SELECT quote_id, associate_id, customer_id, total_amount FROM Quotes WHERE quote_id = ?',
+            [request.params.id]
+        );
+        const quote = rows[0];
+        if (!quote) return response.status(404).json({ error: `Quote ${request.params.id} not found` });
+
+        const result = await processOrder({
+            order: `O-${quote.quote_id}`,
+            associate: quote.associate_id,
+            custid: quote.customer_id,
+            amount: Number(quote.total_amount).toFixed(2),
+
+        });
+
+        if (result.errors) {
+            return response.status(400).json({ errors: result.errors });
+        }
+
+        // the response fields aren't shown in your screenshot, so log it
+        // and use the real key names for the two below
+        console.log('PO response:', result);
+
+        const commission = parseFloat(String(result.commission).replace('%', ''));
+        await query(
+            'UPDATE Quotes SET process_date = ?, commission = ?, status = ? WHERE quote_id = ?',
+            [result.processDay, commission, 'finalized', quote.quote_id]
+        );
+
+        response.json(result);
+    } catch (err) {
+        response.status(500).json({ error: err.message });
+    }
+})
+
+
 module.exports = router

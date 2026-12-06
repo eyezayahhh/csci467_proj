@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
 import { getUserID } from '../authenticator'
-import { addListItem, addQuote, addSecretNote, getListItemsByQuoteID, getSecretNotesByQuoteID, updateQuote } from '@/apis/quotes';
+import { addListItem, addQuote, addSecretNote, getListItemsByQuoteID, getSecretNotesByQuoteID, processOrder, updateQuote } from '@/apis/quotes';
 
 import { roundToCents, clampToMaxMoney, formatCurrency, clampDiscount, MAX_AMOUNT } from '@/composables/formatter';
 import { customerByID } from '@/composables/customers';
@@ -194,13 +194,20 @@ async function submitQuote() {
 
     let nextState = 'submitted'
     if (props.quote?.status === 'submitted') nextState = 'sanctioned'
-    if (props.quote?.status === 'sanctioned') nextState = 'finalized'
+    
+    // next state is finalization, proces order
+    if (props.quote?.status === 'sanctioned') {
+        try {
+            await processOrder(props.quote.quote_id)
+        } catch (err) {
+            error.value = err.message
+        }
+    }
 
     creatingQuote.value = true
     try {
         const payload = buildQuotePayload()   // capture before anything resets the form
         let quoteId
-
 
         if (isEditing.value) { // is editing a quote, update it
             quoteId = props.quote.quote_id

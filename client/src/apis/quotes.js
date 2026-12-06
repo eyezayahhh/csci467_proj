@@ -32,6 +32,11 @@ export function updateQuote(quote_id, update_data) {
   return put(`/api/quotes/${quote_id}`, update_data)
 }
 
+// process order
+export function processOrder(quote_id, order_data) {
+  return post(`/api/quotes/${quote_id}/process-order`, order_data)
+}
+
 // ===== LIST ITEMS ===== //
 
 // get all list items
