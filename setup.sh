@@ -119,7 +119,7 @@ open_browser() {
 }
 
 start_app() {
-    echo "Starting app..."
+    echo "Starting app, visit 'Source' to view login instructions..."
     (
         until curl -s -o /dev/null http://localhost:5173; do sleep 1; done
         open_browser "http://localhost:5173"
