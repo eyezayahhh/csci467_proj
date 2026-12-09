@@ -6,6 +6,9 @@ import { addListItem, addQuote, addSecretNote, getListItemsByQuoteID, getSecretN
 import { roundToCents, clampToMaxMoney, formatCurrency, clampDiscount, MAX_AMOUNT } from '@/composables/formatter';
 import { customerByID } from '@/composables/customers';
 
+import { useAssociates } from '@/composables/associates';
+const { associateName } = useAssociates();
+
 import OverlayCard from '@/components/OverlayCard.vue';
 
 const open = defineModel('open', { default: false });
@@ -13,7 +16,7 @@ const props = defineProps({ customer: Object, quote: { type: Object, default: nu
 const isEditing = computed(() => props.quote !== null)
 const isEditable = computed(() => !isEditing.value || props.quote.status === 'created')
 
-const emit = defineEmits(['saved']);
+const emit = defineEmits(['saved', 'processed']);
 const error = ref('');
 
 // input fields
@@ -52,9 +55,11 @@ async function removeSecretNote(tempId) {
 }
 
 const subtotal = computed(() => {
-    if (props.quote?.total_amount) return props.quote?.total_amount;
+    if (listItems.value.length == 0)
+        if (props.quote?.total_amount) {
+            return props.quote?.total_amount;
+        } else { return 0; }
 
-    if (listItems.value.length == 0) return 0;
     return listItems.value.reduce((sum, item) => sum + Number(item.value), 0)
 })
 
@@ -179,6 +184,7 @@ async function updateExistingQuote() {
     try {
         await updateQuote(props.quote.quote_id, buildQuotePayload())
         emit('saved')
+        
         closeOverlay()
     } catch (err) {
         error.value = err.message
@@ -198,10 +204,18 @@ async function submitQuote() {
     // next state is finalization, proces order
     if (props.quote?.status === 'sanctioned') {
         try {
-            await processOrder(props.quote.quote_id)
+            const response = await processOrder(props.quote.quote_id)
+
+            alert(`PO has been processed for ${response.processDay}.
+                '${associateName(props.quote.associate_id)}' has earned a commission of $${response.commission}.`)
+
+            emit('saved')
+            closeOverlay()
         } catch (err) {
             error.value = err.message
         }
+
+        return;
     }
 
     creatingQuote.value = true
@@ -220,6 +234,8 @@ async function submitQuote() {
                 status: nextState,
             })
 
+            emit('saved')
+            closeOverlay()
         } else {
             const created = await addQuote({
                 associate_id: getUserID(),
@@ -230,9 +246,6 @@ async function submitQuote() {
             })
             quoteId = created.id
         }
-
-        emit('saved')
-        closeOverlay()
     } catch (err) {
         error.value = err.message
     } finally {

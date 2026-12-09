@@ -26,7 +26,7 @@ CREATE TABLE Quotes(
     email VARCHAR(100) NOT NULL,
     total_amount DECIMAL(11,2) NOT NULL, -- max = $999,999,999.99
 
-    proccess_date DATE,
+    process_date DATE,
     commission DECIMAL(5,2),
 
     FOREIGN KEY (associate_id) REFERENCES Associate(associate_id) ON DELETE CASCADE

@@ -1,6 +1,8 @@
 USE plant_quotes;
 
 -- reset database
+DELETE FROM QuoteNotes WHERE quote_id > 0;
+DELETE FROM QuoteItems WHERE quote_id > 0;
 DELETE FROM Associate WHERE associate_id > 0;
 
 -- test associates
@@ -11,14 +13,14 @@ INSERT INTO Associate (associate_id, name, address, password_hash)
 VALUES (2, "Mary Beth", "Illinois", "$2b$10$4mebOKYxTex64LiB8Bd8lOME1fzVtCpF8QPe4fVLqDPx1akAzFpii");
 
 -- test quotes
-INSERT INTO Quotes (associate_id, customer_id, email, total_amount, status) VALUES
+INSERT INTO Quotes (quote_id, associate_id, customer_id, email, total_amount, status) VALUES
     -- 3 test quotes for john
-    (1, 17, "test1@email.com", 123456.78, 'sanctioned'),
-    (1, 123, "test2@email.com", 654641.45, 'created'),
-    (1, 65, "test3@email.com", 34287.23, 'submitted'),
+    (1, 1, 17, "test1@email.com", 93.50, 'sanctioned'),
+    (2, 1, 123, "test2@email.com", 117.25, 'created'),
+    (3, 1, 65, "test3@email.com", 110.00, 'submitted'),
     -- 2 test quotes for mary
-    (2, 23, "test4@email.com", 456312.12, 'submitted'),
-    (2, 23, "test5@email.com", 895312.37, 'sanctioned');
+    (4, 2, 23, "test4@email.com", 153.49, 'submitted'),
+    (5, 2, 23, "test5@email.com", 60.00, 'sanctioned');
 
 INSERT INTO QuoteItems (quote_id, item_name, item_cost) VALUES
     -- quote 1 (John)

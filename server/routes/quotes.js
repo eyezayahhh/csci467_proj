@@ -1,6 +1,8 @@
 const express = require('express')
 const router = express.Router()
 
+const crypto = require('crypto');
+
 const { query, run } = require('../database')
 const { internalDatabaseError } = require("../middleware/routes")
 
@@ -322,9 +324,20 @@ async function processOrder({ order, associate, custid, amount }) {
     return await response.json();
 }
 
+function generateOrderID(length = 16) {
+    const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let id = '';
+    for (let i = 0; i < length; i++) {
+        id += charset[crypto.randomInt(charset.length)];
+    }
+
+    return id;
+}
 
 router.post('/:id/process-order', async (request, response) => {
     try {
+        console.log('getting quote...')
+
         const rows = await query(
             'SELECT quote_id, associate_id, customer_id, total_amount FROM Quotes WHERE quote_id = ?',
             [request.params.id]
@@ -332,29 +345,55 @@ router.post('/:id/process-order', async (request, response) => {
         const quote = rows[0];
         if (!quote) return response.status(404).json({ error: `Quote ${request.params.id} not found` });
 
+        console.log('processing order...')
+
         const result = await processOrder({
-            order: `O-${quote.quote_id}`,
+            order: `O-${generateOrderID()}`,
             associate: quote.associate_id,
             custid: quote.customer_id,
             amount: Number(quote.total_amount).toFixed(2),
 
         });
 
+        console.log('received a response...')
+
         if (result.errors) {
+            console.log(result.errors)
             return response.status(400).json({ errors: result.errors });
         }
-
-        // the response fields aren't shown in your screenshot, so log it
-        // and use the real key names for the two below
+        
         console.log('PO response:', result);
 
+        console.log('updating quote')
+
+        // update quote status
         const commission = parseFloat(String(result.commission).replace('%', ''));
         await query(
             'UPDATE Quotes SET process_date = ?, commission = ?, status = ? WHERE quote_id = ?',
             [result.processDay, commission, 'finalized', quote.quote_id]
         );
 
-        response.json(result);
+        console.log('updating associate commission')
+
+        // get current associate commission
+        const assocRows = await query(
+            'SELECT commission FROM Associate WHERE associate_id = ?',
+            [quote.associate_id]
+        )
+
+        if (!assocRows[0]) {
+            return response.status(404).json({ error: `Associate '${quote.associate_id}' not found` });
+        }
+
+        // update associate commission
+        const current = Number(assocRows[0].commission) || 0;
+        const earned = Number(quote.total_amount) * commission / 100;
+        await query(
+            'UPDATE Associate SET commission = commission + ? WHERE associate_id = ?',
+            [earned, quote.associate_id]
+        )
+
+        response.json({ commission, earned, processDay: result.processDay, });
     } catch (err) {
         response.status(500).json({ error: err.message });
     }
